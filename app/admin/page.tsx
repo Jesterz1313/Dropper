@@ -28,6 +28,32 @@ interface Contact {
   release_id: string;
 }
 
+function DropperBrandLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  const isSmall = size === 'sm';
+  return (
+    <Link
+      href="/"
+      className="inline-flex items-center gap-2.5 group active:scale-[0.98] transition-transform"
+    >
+      {/* Точная копия иконки из вкладки браузера */}
+      <span
+        className={`${
+          isSmall ? 'w-7 h-7 rounded-lg text-sm' : 'w-8 h-8 rounded-[9px] text-base'
+        } bg-[#09090b] border border-white/20 flex items-center justify-center font-black text-white shadow-[0_4px_14px_rgba(0,0,0,0.6)] group-hover:border-white/40 transition-colors shrink-0`}
+      >
+        D
+      </span>
+      <span
+        className={`${
+          isSmall ? 'text-sm tracking-[0.14em]' : 'text-base sm:text-lg tracking-[0.15em]'
+        } font-black text-white uppercase group-hover:text-zinc-200 transition-colors`}
+      >
+        DROPPER
+      </span>
+    </Link>
+  );
+}
+
 export default function AdminPage() {
   const { t } = useLanguage();
   const [session, setSession] = useState<any>(null);
@@ -256,12 +282,7 @@ export default function AdminPage() {
 
         <div className="w-full max-w-md bg-zinc-900/75 backdrop-blur-2xl border border-white/10 p-8 rounded-[32px] shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative z-10">
           <div className="flex items-center justify-between mb-6">
-            <Link
-              href="/"
-              className="inline-block text-lg font-black tracking-tighter uppercase bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent hover:opacity-80 active:scale-[0.98] transition-all"
-            >
-              DROPPER
-            </Link>
+            <DropperBrandLogo size="sm" />
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
               {t('artistAccess')}
             </span>
@@ -353,12 +374,9 @@ export default function AdminPage() {
       <div className="max-w-6xl mx-auto relative z-10 pt-4">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-white/10">
           <div>
-            <Link
-              href="/"
-              className="inline-block text-xl sm:text-2xl font-black tracking-tighter uppercase bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent hover:opacity-80 active:scale-[0.98] transition-all mb-1.5"
-            >
-              DROPPER
-            </Link>
+            <div className="mb-3">
+              <DropperBrandLogo size="md" />
+            </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {t('artistPortal')}
             </h1>
