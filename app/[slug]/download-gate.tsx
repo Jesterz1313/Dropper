@@ -153,7 +153,14 @@ export default function DownloadGate({
           </div>
 
           <p className="text-[11px] text-zinc-400 leading-relaxed pt-1">
-            {t('gateTermsFull')}
+            <a
+              href="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-zinc-200 transition-colors"
+            >
+              {t('gateTermsFull')}
+            </a>
           </p>
         </div>
       )}
