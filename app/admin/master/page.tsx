@@ -20,6 +20,7 @@ export default function MasterDashboardPage() {
   const [totalViews, setTotalViews] = useState(0);
   const [allReleases, setAllReleases] = useState<any[]>([]);
   const [allContacts, setAllContacts] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [showWarningModal, setShowWarningModal] = useState(false);
 
   useEffect(() => {
@@ -72,6 +73,14 @@ export default function MasterDashboardPage() {
     setTotalContacts(contactsList.length);
   };
 
+  const handleAdminDeleteRelease = async (id: string, title: string) => {
+    if (!confirm(`Delete release "${title}" permanently?`)) return;
+    const { error } = await supabase.from('releases').delete().eq('id', id);
+    if (!error) {
+      await loadMasterStats();
+    }
+  };
+
   const formatBytes = (bytes: number) => {
     if (bytes === 0) return '0 MB';
     const mb = bytes / (1024 * 1024);
@@ -109,6 +118,16 @@ export default function MasterDashboardPage() {
   const isCritical = percentUsed >= 90;
   const isWarning = percentUsed >= WARNING_THRESHOLD_PERCENT;
   const conversionRate = totalViews > 0 ? ((totalContacts / totalViews) * 100).toFixed(1) : '0';
+
+  const filteredReleases = allReleases.filter((rel) => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      rel.title?.toLowerCase().includes(q) ||
+      rel.artist?.toLowerCase().includes(q) ||
+      rel.slug?.toLowerCase().includes(q)
+    );
+  });
 
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 relative overflow-hidden selection:bg-white selection:text-black">
@@ -159,7 +178,7 @@ export default function MasterDashboardPage() {
               Master Dashboard
             </h1>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Global metrics & platform health • Andrew Jester from Pool Team
+              Global metrics & direct file access • Andrew Jester from Pool Team
             </p>
           </div>
 
@@ -203,11 +222,7 @@ export default function MasterDashboardPage() {
           <div className="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-white/10 p-0.5">
             <div
               className={`h-full rounded-full transition-all duration-700 ${
-                isCritical
-                  ? 'bg-red-500'
-                  : isWarning
-                  ? 'bg-amber-400'
-                  : 'bg-white'
+                isCritical ? 'bg-red-500' : isWarning ? 'bg-amber-400' : 'bg-white'
               }`}
               style={{ width: `${Math.max(3, percentUsed)}%` }}
             />
@@ -242,57 +257,119 @@ export default function MasterDashboardPage() {
 
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              Total Releases
+              All Platform Releases
             </span>
             <p className="text-3xl font-bold text-white font-mono">{totalReleases}</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">Active smart links</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">Uploaded by all users</span>
           </div>
         </div>
 
-        {/* All Releases Table */}
+        {/* All Platform Releases Table with Direct Download */}
         <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-          <h2 className="text-base font-bold text-white mb-4 tracking-tight">
-            All Live Releases & Performance
-          </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 className="text-base font-bold text-white tracking-tight">
+                All Platform Releases ({filteredReleases.length})
+              </h2>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Direct download bypasses all social gates & email steps
+              </p>
+            </div>
+
+            <input
+              type="text"
+              placeholder="Search track, artist, or slug..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full sm:w-64 bg-zinc-950/90 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+            />
+          </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-white/10 text-zinc-500 uppercase tracking-[0.14em] text-[10px]">
-                  <th className="pb-3 font-semibold">Track</th>
-                  <th className="pb-3 font-semibold">Artist</th>
+                  <th className="pb-3 font-semibold">Release</th>
                   <th className="pb-3 font-semibold text-center">Views</th>
-                  <th className="pb-3 font-semibold text-right">Created</th>
-                  <th className="pb-3 font-semibold text-right">Link</th>
+                  <th className="pb-3 font-semibold text-center">Created</th>
+                  <th className="pb-3 font-semibold text-right">Admin Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
-                {allReleases.length === 0 ? (
+                {filteredReleases.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-zinc-500">
-                      No releases created yet.
+                    <td colSpan={4} className="py-8 text-center text-zinc-500">
+                      No releases found.
                     </td>
                   </tr>
                 ) : (
-                  allReleases.map((rel) => (
+                  filteredReleases.map((rel) => (
                     <tr key={rel.id} className="hover:bg-white/[0.03] transition-colors">
-                      <td className="py-3.5 font-semibold text-white pr-4">{rel.title}</td>
-                      <td className="py-3.5 text-zinc-400 pr-4">{rel.artist}</td>
+                      <td className="py-3.5 pr-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                            {rel.cover_url ? (
+                              <img
+                                src={rel.cover_url}
+                                alt={rel.title}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-xs text-zinc-500">♪</span>
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-white">{rel.title}</p>
+                            <p className="text-[11px] text-zinc-400">
+                              {rel.artist} <span className="text-zinc-600">• /{rel.slug}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
                       <td className="py-3.5 text-center font-mono font-semibold text-zinc-200">
                         {rel.views_count || 0}
                       </td>
-                      <td className="py-3.5 text-right text-zinc-500">
+
+                      <td className="py-3.5 text-center text-zinc-500">
                         {new Date(rel.created_at).toLocaleDateString()}
                       </td>
+
                       <td className="py-3.5 text-right">
-                        <a
-                          href={`/${rel.slug}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-block px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white hover:text-black text-zinc-200 font-semibold transition-all"
-                        >
-                          /{rel.slug} ↗
-                        </a>
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {rel.download_url ? (
+                            <a
+                              href={rel.download_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-zinc-200 font-bold text-[11px] transition-all"
+                              title="Download track directly without gate"
+                            >
+                              Download File ↘
+                            </a>
+                          ) : (
+                            <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-zinc-600 text-[11px]">
+                              No File
+                            </span>
+                          )}
+
+                          <a
+                            href={`/${rel.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-zinc-200 font-semibold text-[11px] transition-all"
+                          >
+                            Gate ↗
+                          </a>
+
+                          <button
+                            onClick={() => handleAdminDeleteRelease(rel.id, rel.title)}
+                            className="px-2 py-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            title="Delete release"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
