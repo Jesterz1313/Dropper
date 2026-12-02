@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { useLanguage } from '../../../language-provider';
 
 const OWNER_EMAIL = 'niknesvet@gmail.com';
 const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB
 const WARNING_THRESHOLD_PERCENT = 80;
 
 export default function MasterDashboardPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -73,8 +75,8 @@ export default function MasterDashboardPage() {
     setTotalContacts(contactsList.length);
   };
 
-  const handleAdminDeleteRelease = async (id: string, title: string) => {
-    if (!confirm(`Delete release "${title}" permanently?`)) return;
+  const handleAdminDeleteRelease = async (id: string) => {
+    if (!confirm(t('confirmDeleteRelease'))) return;
     const { error } = await supabase.from('releases').delete().eq('id', id);
     if (!error) {
       await loadMasterStats();
@@ -109,7 +111,7 @@ export default function MasterDashboardPage() {
   if (loading || !isAuthorized) {
     return (
       <main className="min-h-screen bg-[#09090b] flex items-center justify-center text-zinc-500 font-mono text-xs uppercase tracking-[0.2em]">
-        Verifying Master Access...
+        {t('verifyingMaster')}
       </main>
     );
   }
@@ -139,17 +141,16 @@ export default function MasterDashboardPage() {
             <div className="w-12 h-12 bg-red-500/15 text-red-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl font-bold border border-red-500/30">
               !
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">Storage Capacity Alert</h3>
+            <h3 className="text-lg font-bold text-white mb-2">{t('storageAlertTitle')}</h3>
             <p className="text-xs text-zinc-400 leading-relaxed mb-6">
-              Your storage bucket is at <span className="text-red-400 font-bold">{percentUsed}%</span> capacity (
-              {formatBytes(storageUsedBytes)} / 1 GB).
+              {t('storageAlertDesc', { percent: percentUsed, used: formatBytes(storageUsedBytes) })}
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowWarningModal(false)}
                 className="w-full py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer"
               >
-                Acknowledge
+                {t('acknowledgeBtn')}
               </button>
               <a
                 href="https://supabase.com/dashboard"
@@ -157,29 +158,26 @@ export default function MasterDashboardPage() {
                 rel="noreferrer"
                 className="w-full py-3 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-bold transition-all flex items-center justify-center"
               >
-                Supabase Clean ↗
+                {t('supabaseCleanBtn')}
               </a>
             </div>
           </div>
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        {/* Header */}
+      <div className="max-w-6xl mx-auto relative z-10 pt-4">
         <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-8 mb-8 border-b border-white/10">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="w-2 h-2 rounded-full bg-white" />
               <span className="text-[11px] font-black tracking-[0.22em] text-zinc-400 uppercase">
-                DROPPER SYSTEM CONTROL
+                {t('systemControl')}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Master Dashboard
+              {t('masterDashboard')}
             </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Global metrics & direct file access • Andrew Jester from Pool Team
-            </p>
+            <p className="text-xs text-zinc-400 mt-0.5">{t('masterSubtitle')}</p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -187,13 +185,13 @@ export default function MasterDashboardPage() {
               onClick={exportAllPlatformCSV}
               className="px-4 py-2.5 text-xs font-bold bg-white text-black hover:bg-zinc-200 active:scale-[0.98] rounded-xl shadow-[0_4px_20px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
             >
-              Export Global DB (.CSV)
+              {t('exportGlobalDb')}
             </button>
             <Link
               href="/admin"
               className="px-4 py-2.5 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 rounded-xl transition-all text-zinc-200"
             >
-              ← Back to Portal
+              {t('backToPortal')}
             </Link>
           </div>
         </header>
@@ -203,15 +201,15 @@ export default function MasterDashboardPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="text-sm font-bold text-white">Storage Capacity (Covers Bucket)</span>
+                <span className="text-sm font-bold text-white">{t('storageCapacity')}</span>
                 {isWarning && (
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-red-500/15 border border-red-500/30 text-red-400">
-                    High Usage
+                    {t('highUsage')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-zinc-400 mt-1">
-                {formatBytes(storageUsedBytes)} of 1 GB used ({percentUsed}%)
+                {t('storageUsedText', { used: formatBytes(storageUsedBytes), percent: percentUsed })}
               </p>
             </div>
             <div className="text-right">
@@ -233,52 +231,50 @@ export default function MasterDashboardPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              Total Traffic
+              {t('totalTraffic')}
             </span>
             <p className="text-3xl font-bold text-white font-mono">{totalViews}</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">Page views</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{t('pageViews')}</span>
           </div>
 
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              Global Leads
+              {t('globalLeads')}
             </span>
             <p className="text-3xl font-bold text-white font-mono">{totalContacts}</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">Fan emails</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{t('fanEmails')}</span>
           </div>
 
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              Conversion
+              {t('conversion')}
             </span>
             <p className="text-3xl font-bold text-white font-mono">{conversionRate}%</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">Views to email</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{t('viewsToEmail')}</span>
           </div>
 
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              All Platform Releases
+              {t('allPlatformReleasesKpi')}
             </span>
             <p className="text-3xl font-bold text-white font-mono">{totalReleases}</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">Uploaded by all users</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{t('uploadedByAllUsers')}</span>
           </div>
         </div>
 
-        {/* All Platform Releases Table with Direct Download */}
+        {/* All Platform Releases Table */}
         <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="text-base font-bold text-white tracking-tight">
-                All Platform Releases ({filteredReleases.length})
+                {t('allPlatformReleasesTitle', { count: filteredReleases.length })}
               </h2>
-              <p className="text-[11px] text-zinc-400 mt-0.5">
-                Direct download bypasses all social gates & email steps
-              </p>
+              <p className="text-[11px] text-zinc-400 mt-0.5">{t('directDownloadHint')}</p>
             </div>
 
             <input
               type="text"
-              placeholder="Search track, artist, or slug..."
+              placeholder={t('searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full sm:w-64 bg-zinc-950/90 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
@@ -289,17 +285,17 @@ export default function MasterDashboardPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-white/10 text-zinc-500 uppercase tracking-[0.14em] text-[10px]">
-                  <th className="pb-3 font-semibold">Release</th>
-                  <th className="pb-3 font-semibold text-center">Views</th>
-                  <th className="pb-3 font-semibold text-center">Created</th>
-                  <th className="pb-3 font-semibold text-right">Admin Actions</th>
+                  <th className="pb-3 font-semibold">{t('colRelease')}</th>
+                  <th className="pb-3 font-semibold text-center">{t('colViews')}</th>
+                  <th className="pb-3 font-semibold text-center">{t('colCreated')}</th>
+                  <th className="pb-3 font-semibold text-right">{t('colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {filteredReleases.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-8 text-center text-zinc-500">
-                      No releases found.
+                      {t('noReleasesFound')}
                     </td>
                   </tr>
                 ) : (
@@ -343,13 +339,12 @@ export default function MasterDashboardPage() {
                               target="_blank"
                               rel="noreferrer"
                               className="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-zinc-200 font-bold text-[11px] transition-all"
-                              title="Download track directly without gate"
                             >
-                              Download File ↘
+                              {t('downloadFileBtn')}
                             </a>
                           ) : (
                             <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-zinc-600 text-[11px]">
-                              No File
+                              {t('noFileBadge')}
                             </span>
                           )}
 
@@ -359,13 +354,13 @@ export default function MasterDashboardPage() {
                             rel="noreferrer"
                             className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-zinc-200 font-semibold text-[11px] transition-all"
                           >
-                            Gate ↗
+                            {t('gateBtn')}
                           </a>
 
                           <button
-                            onClick={() => handleAdminDeleteRelease(rel.id, rel.title)}
+                            onClick={() => handleAdminDeleteRelease(rel.id)}
                             className="px-2 py-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-                            title="Delete release"
+                            title={t('deleteReleaseTitle')}
                           >
                             ✕
                           </button>
@@ -379,7 +374,6 @@ export default function MasterDashboardPage() {
           </div>
         </div>
 
-        {/* Footer */}
         <footer className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
           <span className="uppercase tracking-[0.18em] text-zinc-600">Dropper Master Control</span>
           <span>By: Andrew Jester from Pool Team</span>

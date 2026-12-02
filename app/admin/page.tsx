@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { useLanguage } from '../../language-provider';
 
 const OWNER_EMAIL = 'niknesvet@gmail.com';
 const MAX_COVER_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -27,6 +28,7 @@ interface Contact {
 }
 
 export default function AdminPage() {
+  const { t } = useLanguage();
   const [session, setSession] = useState<any>(null);
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
@@ -74,7 +76,7 @@ export default function AdminPage() {
       .order('created_at', { ascending: false });
 
     if (relErr) {
-      setErrorMsg('Failed to load data from database.');
+      setErrorMsg(t('errLoadDb'));
       return;
     }
 
@@ -105,10 +107,10 @@ export default function AdminPage() {
       if (error) {
         setErrorMsg(error.message);
       } else if (data?.user && !data?.session) {
-        setSuccessMsg('Account created! You can now log in.');
+        setSuccessMsg(t('accountCreatedLogin'));
         setIsSignUp(false);
       } else {
-        setSuccessMsg('Account created successfully!');
+        setSuccessMsg(t('accountCreatedSuccess'));
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -129,8 +131,7 @@ export default function AdminPage() {
     }
 
     if (file.size > MAX_COVER_SIZE_BYTES) {
-      const fileSizeMb = (file.size / (1024 * 1024)).toFixed(1);
-      setErrorMsg(`Artwork file is too large (${fileSizeMb} MB). Maximum allowed size is 5 MB.`);
+      setErrorMsg(t('errArtworkLimit'));
       e.target.value = '';
       setCoverFile(null);
       return;
@@ -165,7 +166,7 @@ export default function AdminPage() {
     if (!session?.user?.id) return;
 
     if (coverFile && coverFile.size > MAX_COVER_SIZE_BYTES) {
-      setErrorMsg('Artwork file exceeds the 5 MB limit.');
+      setErrorMsg(t('errArtworkLimit'));
       return;
     }
 
@@ -210,14 +211,14 @@ export default function AdminPage() {
       setCoverFile(null);
       loadUserData(session.user.id);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error creating release');
+      setErrorMsg(err.message || t('errCreatingRelease'));
     } finally {
       setUploading(false);
     }
   };
 
   const handleDeleteRelease = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this release?')) return;
+    if (!confirm(t('confirmDeleteRelease'))) return;
     const { error } = await supabase.from('releases').delete().eq('id', id);
     if (!error && session?.user?.id) {
       loadUserData(session.user.id);
@@ -261,17 +262,15 @@ export default function AdminPage() {
               </span>
             </Link>
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-              Artist Access
+              {t('artistAccess')}
             </span>
           </div>
 
           <h1 className="text-2xl font-bold mb-1.5 text-white tracking-tight">
-            {isSignUp ? 'Create Account' : 'Welcome Back'}
+            {isSignUp ? t('createAccount') : t('welcomeBack')}
           </h1>
           <p className="text-xs text-zinc-400 mb-6">
-            {isSignUp
-              ? 'Register to launch smart links and download gates.'
-              : 'Sign in to manage your releases and fan leads.'}
+            {isSignUp ? t('signUpDesc') : t('signInDesc')}
           </p>
 
           {errorMsg && (
@@ -288,7 +287,7 @@ export default function AdminPage() {
           <form onSubmit={handleAuth} className="space-y-4">
             <div>
               <label className="text-[11px] text-zinc-400 font-semibold uppercase tracking-[0.14em]">
-                Email
+                {t('emailLabel')}
               </label>
               <input
                 type="email"
@@ -301,7 +300,7 @@ export default function AdminPage() {
             </div>
             <div>
               <label className="text-[11px] text-zinc-400 font-semibold uppercase tracking-[0.14em]">
-                Password
+                {t('passwordLabel')}
               </label>
               <input
                 type="password"
@@ -316,7 +315,7 @@ export default function AdminPage() {
               type="submit"
               className="w-full py-3.5 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] font-bold text-xs uppercase tracking-[0.16em] rounded-xl shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
             >
-              {isSignUp ? 'Create Account' : 'Sign In'}
+              {isSignUp ? t('signUp') : t('signIn')}
             </button>
           </form>
 
@@ -330,7 +329,7 @@ export default function AdminPage() {
               }}
               className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
-              {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
+              {isSignUp ? t('alreadyHaveAccount') : t('noAccountYet')}
             </button>
           </div>
         </div>
@@ -350,8 +349,7 @@ export default function AdminPage() {
     <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 relative overflow-hidden selection:bg-white selection:text-black">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-white/[0.025] rounded-full blur-[130px] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        {/* Top Navigation Bar */}
+      <div className="max-w-6xl mx-auto relative z-10 pt-4">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-white/10">
           <div>
             <Link href="/" className="inline-flex items-center gap-2 mb-2 group">
@@ -361,7 +359,7 @@ export default function AdminPage() {
               </span>
             </Link>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Artist Portal
+              {t('artistPortal')}
             </h1>
             <p className="text-xs text-zinc-400 mt-0.5 font-mono">{session.user.email}</p>
           </div>
@@ -372,14 +370,14 @@ export default function AdminPage() {
                 href="/admin/master"
                 className="px-4 py-2.5 text-xs font-bold bg-white text-black hover:bg-zinc-200 active:scale-[0.98] rounded-xl shadow-[0_4px_20px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
               >
-                ★ Master Hub
+                ★ {t('masterDashboard')}
               </Link>
             )}
             <button
               onClick={handleLogout}
               className="px-4 py-2.5 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 rounded-xl transition-all text-zinc-200 cursor-pointer"
             >
-              Sign Out
+              {t('signOut')}
             </button>
           </div>
         </header>
@@ -395,19 +393,18 @@ export default function AdminPage() {
           <div className="lg:col-span-7 bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 md:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-base font-bold text-white tracking-tight">
-                Create Smart Link
+                {t('createSmartLink')}
               </h2>
               <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/10">
-                New Release
+                {t('newReleaseBadge')}
               </span>
             </div>
 
             <form onSubmit={handleCreateRelease} className="space-y-5">
-              {/* Track & Artist */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                    Track Title *
+                    {t('trackTitleLabel')}
                   </label>
                   <input
                     type="text"
@@ -420,7 +417,7 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                    Artist *
+                    {t('artistLabel')}
                   </label>
                   <input
                     type="text"
@@ -433,14 +430,13 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Cover Artwork File */}
               <div className="p-4 bg-zinc-950/70 rounded-2xl border border-white/10 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
-                    Cover Artwork (JPG, PNG, WEBP)
+                    {t('coverArtworkLabel')}
                   </label>
                   <span className="text-[10px] font-mono text-zinc-400 bg-white/[0.05] px-2 py-0.5 rounded border border-white/10">
-                    Max 5 MB
+                    {t('maxSizeBadge')}
                   </span>
                 </div>
                 <input
@@ -451,10 +447,9 @@ export default function AdminPage() {
                 />
               </div>
 
-              {/* Download URL */}
               <div>
                 <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                  Download Gate URL (Google Drive / Dropbox)
+                  {t('downloadUrlLabel')}
                 </label>
                 <input
                   type="url"
@@ -465,14 +460,13 @@ export default function AdminPage() {
                 />
               </div>
 
-              {/* Streaming Links */}
               <div className="pt-2 border-t border-white/10">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3">
-                  Streaming Platforms
+                  {t('streamingPlatformsSection')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[11px] font-medium text-zinc-400">Spotify URL</label>
+                    <label className="text-[11px] font-medium text-zinc-400">{t('spotifyUrlLabel')}</label>
                     <input
                       type="url"
                       placeholder="https://open.spotify.com/..."
@@ -482,7 +476,7 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-zinc-400">Apple Music URL</label>
+                    <label className="text-[11px] font-medium text-zinc-400">{t('appleMusicUrlLabel')}</label>
                     <input
                       type="url"
                       placeholder="https://music.apple.com/..."
@@ -494,7 +488,7 @@ export default function AdminPage() {
                 </div>
 
                 <div className="mt-4">
-                  <label className="text-[11px] font-medium text-zinc-400">SoundCloud URL</label>
+                  <label className="text-[11px] font-medium text-zinc-400">{t('soundcloudUrlLabel')}</label>
                   <input
                     type="url"
                     placeholder="https://soundcloud.com/..."
@@ -505,14 +499,13 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Social Links */}
               <div className="pt-2 border-t border-white/10">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3">
-                  Social Channels (Gate Steps)
+                  {t('socialChannelsSection')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[11px] font-medium text-zinc-400">Instagram URL</label>
+                    <label className="text-[11px] font-medium text-zinc-400">{t('instagramUrlLabel')}</label>
                     <input
                       type="url"
                       placeholder="https://instagram.com/..."
@@ -522,7 +515,7 @@ export default function AdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-zinc-400">Telegram URL</label>
+                    <label className="text-[11px] font-medium text-zinc-400">{t('telegramUrlLabel')}</label>
                     <input
                       type="url"
                       placeholder="https://t.me/..."
@@ -539,17 +532,16 @@ export default function AdminPage() {
                 disabled={uploading}
                 className="w-full py-4 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.16em] rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.12)] transition-all cursor-pointer disabled:cursor-not-allowed"
               >
-                {uploading ? 'Uploading Artwork...' : '+ Create Smart Link'}
+                {uploading ? t('uploadingArtwork') : t('createSmartLinkBtn')}
               </button>
             </form>
           </div>
 
           {/* Releases & Contacts */}
           <div className="lg:col-span-5 space-y-6">
-            {/* My Releases */}
             <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-base font-bold text-white tracking-tight">My Releases</h2>
+                <h2 className="text-base font-bold text-white tracking-tight">{t('myReleases')}</h2>
                 <span className="text-xs text-zinc-300 bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10 font-mono">
                   {releases.length}
                 </span>
@@ -557,7 +549,7 @@ export default function AdminPage() {
 
               <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
                 {releases.length === 0 ? (
-                  <p className="text-xs text-zinc-500 py-4 text-center">No releases created yet.</p>
+                  <p className="text-xs text-zinc-500 py-4 text-center">{t('noReleasesYet')}</p>
                 ) : (
                   releases.map((rel) => (
                     <div
@@ -580,7 +572,9 @@ export default function AdminPage() {
                           <p className="font-semibold text-sm text-white truncate">{rel.title}</p>
                           <p className="text-[11px] text-zinc-400 truncate">
                             {rel.artist}
-                            {typeof rel.views_count === 'number' ? ` · ${rel.views_count} views` : ''}
+                            {typeof rel.views_count === 'number'
+                              ? ` · ${rel.views_count} ${t('viewsText')}`
+                              : ''}
                           </p>
                         </div>
                       </div>
@@ -590,7 +584,7 @@ export default function AdminPage() {
                           onClick={() => copyToClipboard(rel.slug, rel.id)}
                           className="text-[11px] font-semibold px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 rounded-lg border border-white/10 transition-all cursor-pointer"
                         >
-                          {copiedId === rel.id ? 'Copied' : 'Copy'}
+                          {copiedId === rel.id ? t('copied') : t('copy')}
                         </button>
                         <a
                           href={`/${rel.slug}`}
@@ -598,12 +592,12 @@ export default function AdminPage() {
                           rel="noreferrer"
                           className="text-[11px] font-bold px-2.5 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all"
                         >
-                          Open ↗
+                          {t('openBtn')} ↗
                         </a>
                         <button
                           onClick={() => handleDeleteRelease(rel.id)}
                           className="text-xs text-zinc-500 hover:text-red-400 p-1.5 transition-colors cursor-pointer"
-                          title="Delete release"
+                          title={t('deleteReleaseTitle')}
                         >
                           ✕
                         </button>
@@ -614,11 +608,10 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Fan Contacts */}
             <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-base font-bold text-white tracking-tight">Fan Contacts</h2>
+                  <h2 className="text-base font-bold text-white tracking-tight">{t('fanContacts')}</h2>
                   <span className="text-xs text-zinc-300 bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10 font-mono">
                     {contacts.length}
                   </span>
@@ -628,14 +621,14 @@ export default function AdminPage() {
                     onClick={exportContactsCSV}
                     className="text-[11px] font-bold px-3 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all cursor-pointer"
                   >
-                    Export .CSV
+                    {t('exportCsv')}
                   </button>
                 )}
               </div>
 
               <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
                 {contacts.length === 0 ? (
-                  <p className="text-xs text-zinc-500 py-4 text-center">No contacts collected yet.</p>
+                  <p className="text-xs text-zinc-500 py-4 text-center">{t('noContactsYet')}</p>
                 ) : (
                   contacts.map((c) => (
                     <div
@@ -644,7 +637,7 @@ export default function AdminPage() {
                     >
                       <span className="text-zinc-200 font-mono truncate mr-2">{c.email}</span>
                       <span className="text-zinc-500 text-[11px] shrink-0">
-                        {new Date(c.created_at).toLocaleDateString('en-US')}
+                        {new Date(c.created_at).toLocaleDateString()}
                       </span>
                     </div>
                   ))
@@ -654,7 +647,6 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Footer */}
         <footer className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
           <span className="uppercase tracking-[0.18em] text-zinc-600">Dropper Studio</span>
           <span>By: Andrew Jester from Pool Team</span>

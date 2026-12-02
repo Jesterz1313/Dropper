@@ -55,16 +55,16 @@ export default function PrivacyBanner() {
 
             <div className="space-y-3 text-xs leading-relaxed overflow-y-auto pr-2 text-zinc-400">
               <p>
-                <strong className="text-zinc-200">1. Data Collection:</strong> Dropper collects email addresses and social follow confirmations (Spotify, SoundCloud, Instagram, Telegram) solely to unlock downloadable audio files and provide release analytics.
+                <strong className="text-zinc-200">{t('privacyP1Title')}</strong> {t('privacyP1Text')}
               </p>
               <p>
-                <strong className="text-zinc-200">2. Usage:</strong> Collected contacts may be used by release creators to notify fans about new music and events.
+                <strong className="text-zinc-200">{t('privacyP2Title')}</strong> {t('privacyP2Text')}
               </p>
               <p>
-                <strong className="text-zinc-200">3. Security:</strong> We do not sell or share your personal data with third-party brokers.
+                <strong className="text-zinc-200">{t('privacyP3Title')}</strong> {t('privacyP3Text')}
               </p>
               <p>
-                <strong className="text-zinc-200">4. Your Rights:</strong> You may request removal of your email address at any time via Dropper Support.
+                <strong className="text-zinc-200">{t('privacyP4Title')}</strong> {t('privacyP4Text')}
               </p>
             </div>
 
