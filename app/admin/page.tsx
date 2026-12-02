@@ -35,7 +35,6 @@ function DropperBrandLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
       href="/"
       className="inline-flex items-center gap-2.5 group active:scale-[0.98] transition-transform"
     >
-      {/* Точная копия иконки из вкладки браузера */}
       <span
         className={`${
           isSmall ? 'w-7 h-7 rounded-lg text-sm' : 'w-8 h-8 rounded-[9px] text-base'
@@ -280,9 +279,13 @@ export default function AdminPage() {
       <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden selection:bg-white selection:text-black">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_65%,transparent_100%)] pointer-events-none" />
 
+        {/* Фиксированный логотип в самом верхнем левом углу */}
+        <div className="fixed top-4 left-4 z-40">
+          <DropperBrandLogo size="sm" />
+        </div>
+
         <div className="w-full max-w-md bg-zinc-900/75 backdrop-blur-2xl border border-white/10 p-8 rounded-[32px] shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative z-10">
-          <div className="flex items-center justify-between mb-6">
-            <DropperBrandLogo size="sm" />
+          <div className="flex items-center justify-between mb-4">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
               {t('artistAccess')}
             </span>
@@ -368,15 +371,17 @@ export default function AdminPage() {
   const isOwner = session?.user?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase();
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 relative overflow-hidden selection:bg-white selection:text-black">
+    <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 pt-16 sm:pt-16 relative overflow-hidden selection:bg-white selection:text-black">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-white/[0.025] rounded-full blur-[130px] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto relative z-10 pt-4">
+      {/* Фиксированный логотип в самом верхнем левом углу на одном уровне с языком */}
+      <div className="fixed top-4 left-4 z-40 bg-zinc-950/70 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/[0.08]">
+        <DropperBrandLogo size="sm" />
+      </div>
+
+      <div className="max-w-6xl mx-auto relative z-10 pt-2">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-white/10">
           <div>
-            <div className="mb-3">
-              <DropperBrandLogo size="md" />
-            </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {t('artistPortal')}
             </h1>
