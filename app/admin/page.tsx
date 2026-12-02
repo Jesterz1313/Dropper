@@ -49,9 +49,11 @@ function DropperBrandLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
 export default function AdminPage() {
   const { t } = useLanguage();
   const [session, setSession] = useState<any>(null);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+
   const [releases, setReleases] = useState<Release[]>([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -105,20 +107,35 @@ export default function AdminPage() {
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
+    setAuthLoading(true);
 
-    if (isSignUp) {
-      const { data, error } = await supabase.auth.signUp({ email, password });
-      if (error) {
-        setErrorMsg(error.message);
-      } else if (data?.user && !data?.session) {
-        setSuccessMsg(t('accountCreatedLogin'));
-        setIsSignUp(false);
+    try {
+      if (authMode === 'forgot') {
+        const redirectTo = `${window.location.origin}/admin/reset-password`;
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo,
+        });
+        if (error) {
+          setErrorMsg(error.message);
+        } else {
+          setSuccessMsg(t('resetLinkSent'));
+        }
+      } else if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          setErrorMsg(error.message);
+        } else if (data?.user && !data?.session) {
+          setSuccessMsg(t('accountCreatedLogin'));
+          setAuthMode('signin');
+        } else {
+          setSuccessMsg(t('accountCreatedSuccess'));
+        }
       } else {
-        setSuccessMsg(t('accountCreatedSuccess'));
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) setErrorMsg(error.message);
       }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setErrorMsg(error.message);
+    } finally {
+      setAuthLoading(false);
     }
   };
 
@@ -237,6 +254,27 @@ export default function AdminPage() {
   };
 
   if (!session) {
+    const headingText =
+      authMode === 'forgot'
+        ? t('resetPasswordTitle')
+        : authMode === 'signup'
+          ? t('createAccount')
+          : t('welcomeBack');
+
+    const descText =
+      authMode === 'forgot'
+        ? t('resetPasswordDesc')
+        : authMode === 'signup'
+          ? t('signUpDesc')
+          : t('signInDesc');
+
+    const submitText =
+      authMode === 'forgot'
+        ? t('sendResetLinkBtn')
+        : authMode === 'signup'
+          ? t('signUp')
+          : t('signIn');
+
     return (
       <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden selection:bg-white selection:text-black">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_65%,transparent_100%)] pointer-events-none" />
@@ -252,12 +290,8 @@ export default function AdminPage() {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold mb-1.5 text-white tracking-tight">
-            {isSignUp ? t('createAccount') : t('welcomeBack')}
-          </h1>
-          <p className="text-xs text-zinc-400 mb-6">
-            {isSignUp ? t('signUpDesc') : t('signInDesc')}
-          </p>
+          <h1 className="text-2xl font-bold mb-1.5 text-white tracking-tight">{headingText}</h1>
+          <p className="text-xs text-zinc-400 mb-6">{descText}</p>
 
           {errorMsg && (
             <p className="mb-4 text-xs text-red-300 bg-red-500/10 p-3.5 rounded-xl border border-red-500/30">
@@ -284,39 +318,73 @@ export default function AdminPage() {
                 className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
               />
             </div>
-            <div>
-              <label className="text-[11px] text-zinc-400 font-semibold uppercase tracking-[0.14em]">
-                {t('passwordLabel')}
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
-              />
-            </div>
+
+            {authMode !== 'forgot' && (
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] text-zinc-400 font-semibold uppercase tracking-[0.14em]">
+                    {t('passwordLabel')}
+                  </label>
+                  {authMode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('forgot');
+                        setErrorMsg('');
+                        setSuccessMsg('');
+                      }}
+                      className="text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                    >
+                      {t('forgotPasswordBtn')}
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+                />
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full py-3.5 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] font-bold text-xs uppercase tracking-[0.16em] rounded-xl shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
+              disabled={authLoading}
+              className="w-full py-3.5 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.16em] rounded-xl shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
             >
-              {isSignUp ? t('signUp') : t('signIn')}
+              {authLoading ? '...' : submitText}
             </button>
           </form>
 
           <div className="mt-6 pt-5 border-t border-white/10 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignUp(!isSignUp);
-                setErrorMsg('');
-                setSuccessMsg('');
-              }}
-              className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            >
-              {isSignUp ? t('alreadyHaveAccount') : t('noAccountYet')}
-            </button>
+            {authMode === 'forgot' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('signin');
+                  setErrorMsg('');
+                  setSuccessMsg('');
+                }}
+                className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                {t('backToSignIn')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode(authMode === 'signup' ? 'signin' : 'signup');
+                  setErrorMsg('');
+                  setSuccessMsg('');
+                }}
+                className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                {authMode === 'signup' ? t('alreadyHaveAccount') : t('noAccountYet')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -333,7 +401,6 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 pt-16 sm:pt-16 relative overflow-hidden selection:bg-white selection:text-black">
-      {/* Еле видная архитектурная сетка на фоне (как на главной) */}
       <div className="fixed inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,#000_60%,transparent_100%)] pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-white/[0.025] rounded-full blur-[130px] pointer-events-none" />
 
