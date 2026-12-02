@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '../../language-provider';
+import SupportWidget from '../../support-widget';
 
 const OWNER_EMAIL = 'niknesvet@gmail.com';
 const MAX_COVER_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -373,6 +374,7 @@ export default function AdminPage() {
                 ★ {t('masterDashboard')}
               </Link>
             )}
+            <SupportWidget />
             <button
               onClick={handleLogout}
               className="px-4 py-2.5 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 rounded-xl transition-all text-zinc-200 cursor-pointer"

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import PrivacyBanner from "../privacy-banner";
-import SupportWidget from "../support-widget";
 import { LanguageProvider, LanguageSwitcher } from "../language-provider";
 
 const geistSans = Geist({
@@ -34,7 +33,6 @@ export default function RootLayout({
         <LanguageProvider>
           <LanguageSwitcher />
           {children}
-          <SupportWidget />
           <PrivacyBanner />
         </LanguageProvider>
       </body>
