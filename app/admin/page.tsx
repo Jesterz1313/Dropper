@@ -21,13 +21,6 @@ interface Release {
   views_count?: number;
 }
 
-interface Contact {
-  id: string;
-  email: string;
-  created_at: string;
-  release_id: string;
-}
-
 function DropperBrandLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const isSmall = size === 'sm';
   return (
@@ -60,7 +53,6 @@ export default function AdminPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [releases, setReleases] = useState<Release[]>([]);
-  const [contacts, setContacts] = useState<Contact[]>([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -106,21 +98,7 @@ export default function AdminPage() {
       return;
     }
 
-    const currentReleases = rels || [];
-    setReleases(currentReleases);
-
-    if (currentReleases.length > 0) {
-      const releaseIds = currentReleases.map((r) => r.id);
-      const { data: conts } = await supabase
-        .from('contacts')
-        .select('*')
-        .in('release_id', releaseIds)
-        .order('created_at', { ascending: false });
-
-      setContacts(conts || []);
-    } else {
-      setContacts([]);
-    }
+    setReleases(rels || []);
   };
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -258,28 +236,11 @@ export default function AdminPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const exportContactsCSV = () => {
-    if (contacts.length === 0) return;
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      ['Email,Date']
-        .concat(contacts.map((c) => `${c.email},${new Date(c.created_at).toISOString()}`))
-        .join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `dropper_contacts_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   if (!session) {
     return (
       <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden selection:bg-white selection:text-black">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_65%,transparent_100%)] pointer-events-none" />
 
-        {/* Фиксированный логотип в самом верхнем левом углу */}
         <div className="fixed top-4 left-4 z-40">
           <DropperBrandLogo size="sm" />
         </div>
@@ -374,7 +335,6 @@ export default function AdminPage() {
     <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 pt-16 sm:pt-16 relative overflow-hidden selection:bg-white selection:text-black">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-white/[0.025] rounded-full blur-[130px] pointer-events-none" />
 
-      {/* Фиксированный логотип в самом верхнем левом углу на одном уровне с языком */}
       <div className="fixed top-4 left-4 z-40 bg-zinc-950/70 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/[0.08]">
         <DropperBrandLogo size="sm" />
       </div>
@@ -562,8 +522,8 @@ export default function AdminPage() {
             </form>
           </div>
 
-          {/* Releases & Contacts */}
-          <div className="lg:col-span-5 space-y-6">
+          {/* My Releases */}
+          <div className="lg:col-span-5">
             <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-base font-bold text-white tracking-tight">{t('myReleases')}</h2>
@@ -572,7 +532,7 @@ export default function AdminPage() {
                 </span>
               </div>
 
-              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
                 {releases.length === 0 ? (
                   <p className="text-xs text-zinc-500 py-4 text-center">{t('noReleasesYet')}</p>
                 ) : (
@@ -627,43 +587,6 @@ export default function AdminPage() {
                           ✕
                         </button>
                       </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2.5">
-                  <h2 className="text-base font-bold text-white tracking-tight">{t('fanContacts')}</h2>
-                  <span className="text-xs text-zinc-300 bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10 font-mono">
-                    {contacts.length}
-                  </span>
-                </div>
-                {contacts.length > 0 && (
-                  <button
-                    onClick={exportContactsCSV}
-                    className="text-[11px] font-bold px-3 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all cursor-pointer"
-                  >
-                    {t('exportCsv')}
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
-                {contacts.length === 0 ? (
-                  <p className="text-xs text-zinc-500 py-4 text-center">{t('noContactsYet')}</p>
-                ) : (
-                  contacts.map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-2.5 px-3.5 bg-zinc-950/70 border border-white/[0.07] rounded-xl flex justify-between items-center text-xs"
-                    >
-                      <span className="text-zinc-200 font-mono truncate mr-2">{c.email}</span>
-                      <span className="text-zinc-500 text-[11px] shrink-0">
-                        {new Date(c.created_at).toLocaleDateString()}
-                      </span>
                     </div>
                   ))
                 )}

@@ -18,10 +18,8 @@ export default function MasterDashboardPage() {
 
   const [storageUsedBytes, setStorageUsedBytes] = useState(0);
   const [totalReleases, setTotalReleases] = useState(0);
-  const [totalContacts, setTotalContacts] = useState(0);
   const [totalViews, setTotalViews] = useState(0);
   const [allReleases, setAllReleases] = useState<any[]>([]);
-  const [allContacts, setAllContacts] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [showWarningModal, setShowWarningModal] = useState(false);
 
@@ -64,15 +62,6 @@ export default function MasterDashboardPage() {
 
     const viewsSum = releasesList.reduce((acc, r) => acc + (r.views_count || 0), 0);
     setTotalViews(viewsSum);
-
-    const { data: conts } = await supabase
-      .from('contacts')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    const contactsList = conts || [];
-    setAllContacts(contactsList);
-    setTotalContacts(contactsList.length);
   };
 
   const handleAdminDeleteRelease = async (id: string) => {
@@ -90,24 +79,6 @@ export default function MasterDashboardPage() {
     return `${(mb / 1024).toFixed(2)} GB`;
   };
 
-  const exportAllPlatformCSV = () => {
-    if (allContacts.length === 0) return;
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      ['Email,Date,ReleaseID']
-        .concat(
-          allContacts.map((c) => `${c.email},${new Date(c.created_at).toISOString()},${c.release_id}`)
-        )
-        .join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `dropper_master_contacts_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   if (loading || !isAuthorized) {
     return (
       <main className="min-h-screen bg-[#09090b] flex items-center justify-center text-zinc-500 font-mono text-xs uppercase tracking-[0.2em]">
@@ -119,7 +90,7 @@ export default function MasterDashboardPage() {
   const percentUsed = Math.min(100, Math.round((storageUsedBytes / STORAGE_LIMIT_BYTES) * 100));
   const isCritical = percentUsed >= 90;
   const isWarning = percentUsed >= WARNING_THRESHOLD_PERCENT;
-  const conversionRate = totalViews > 0 ? ((totalContacts / totalViews) * 100).toFixed(1) : '0';
+  const avgViewsPerRelease = totalReleases > 0 ? Math.round(totalViews / totalReleases) : 0;
 
   const filteredReleases = allReleases.filter((rel) => {
     const q = searchQuery.toLowerCase().trim();
@@ -181,12 +152,6 @@ export default function MasterDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button
-              onClick={exportAllPlatformCSV}
-              className="px-4 py-2.5 text-xs font-bold bg-white text-black hover:bg-zinc-200 active:scale-[0.98] rounded-xl shadow-[0_4px_20px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
-            >
-              {t('exportGlobalDb')}
-            </button>
             <Link
               href="/admin"
               className="px-4 py-2.5 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 rounded-xl transition-all text-zinc-200"
@@ -228,7 +193,7 @@ export default function MasterDashboardPage() {
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
               {t('totalTraffic')}
@@ -239,26 +204,18 @@ export default function MasterDashboardPage() {
 
           <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              {t('globalLeads')}
-            </span>
-            <p className="text-3xl font-bold text-white font-mono">{totalContacts}</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">{t('fanEmails')}</span>
-          </div>
-
-          <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
-            <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
-              {t('conversion')}
-            </span>
-            <p className="text-3xl font-bold text-white font-mono">{conversionRate}%</p>
-            <span className="text-[11px] text-zinc-400 mt-1 block">{t('viewsToEmail')}</span>
-          </div>
-
-          <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
-            <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
               {t('allPlatformReleasesKpi')}
             </span>
             <p className="text-3xl font-bold text-white font-mono">{totalReleases}</p>
             <span className="text-[11px] text-zinc-400 mt-1 block">{t('uploadedByAllUsers')}</span>
+          </div>
+
+          <div className="p-5 bg-zinc-900/70 border border-white/10 rounded-2xl">
+            <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-[0.16em] block mb-1.5">
+              Avg Views / Release
+            </span>
+            <p className="text-3xl font-bold text-white font-mono">{avgViewsPerRelease}</p>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{t('pageViews')}</span>
           </div>
         </div>
 

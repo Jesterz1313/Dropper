@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
 import { useLanguage } from '../../language-provider';
 
 interface SocialStep {
@@ -20,33 +19,24 @@ interface DownloadGateProps {
 }
 
 export default function DownloadGate({
-  releaseId,
   downloadUrl,
   trackTitle,
   socialSteps = [],
 }: DownloadGateProps) {
   const { t } = useLanguage();
 
-  // Состояние запуска гейта: false -> видна только кнопка "Download" как на скриншоте Hypeddit
   const [hasStarted, setHasStarted] = useState(false);
-
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [completedSocialIds, setCompletedSocialIds] = useState<string[]>([]);
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
-  const emailStepIndex = socialSteps.length;
-  const finalStepIndex = socialSteps.length + 1;
-  const totalDots = socialSteps.length + 2;
+  const finalStepIndex = socialSteps.length;
+  const totalDots = socialSteps.length + 1;
 
-  const isSocialStep = currentStepIndex < emailStepIndex;
-  const isEmailStep = currentStepIndex === emailStepIndex;
+  const isSocialStep = currentStepIndex < finalStepIndex;
   const isFinalStep = currentStepIndex >= finalStepIndex;
 
   const activeSocial = isSocialStep ? socialSteps[currentStepIndex] : null;
 
-  // Стартовый экран: только одна большая кнопка Download (как на скриншоте Hypeddit)
   if (!hasStarted) {
     return (
       <div className="w-full">
@@ -69,33 +59,6 @@ export default function DownloadGate({
     }
 
     setCurrentStepIndex((prev) => Math.min(finalStepIndex, prev + 1));
-  };
-
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-
-    setLoading(true);
-    setErrorMsg('');
-
-    try {
-      const { error } = await supabase.from('contacts').insert([
-        {
-          release_id: releaseId,
-          email: email.trim(),
-        },
-      ]);
-
-      if (error) {
-        console.error('Supabase contact insert error:', error);
-      }
-
-      setCurrentStepIndex(finalStepIndex);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'An unexpected error occurred.');
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleDownloadFile = () => {
@@ -128,17 +91,11 @@ export default function DownloadGate({
         <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
           {isFinalStep
             ? t('unlocked')
-            : t('stepOf', { current: currentStepIndex + 1, total: totalDots - 1 })}
+            : t('stepOf', { current: currentStepIndex + 1, total: socialSteps.length })}
         </span>
       </div>
 
-      {errorMsg && (
-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-xs">
-          {errorMsg}
-        </div>
-      )}
-
-      {/* ЭТАП 1..N: Пошаговая подписка */}
+      {/* Шаги подписок на соцсети */}
       {isSocialStep && activeSocial && (
         <div className="space-y-4">
           <div>
@@ -171,39 +128,7 @@ export default function DownloadGate({
         </div>
       )}
 
-      {/* ЭТАП EMAIL */}
-      {isEmailStep && (
-        <form onSubmit={handleEmailSubmit} className="space-y-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
-              {t('almostDone')}
-            </p>
-            <h2 className="text-base font-bold text-white uppercase tracking-wide mt-1">
-              {t('enterYourEmail')}
-            </h2>
-            <p className="text-xs text-zinc-400 mt-1">{t('enterEmailDesc')}</p>
-          </div>
-
-          <input
-            type="email"
-            required
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-zinc-950 border border-white/15 rounded-lg px-3.5 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
-          />
-
-          <button
-            type="submit"
-            disabled={!email.trim() || loading}
-            className="w-full py-3.5 px-4 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.14em] rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
-          >
-            {loading ? t('unlocking') : t('continueBtn')}
-          </button>
-        </form>
-      )}
-
-      {/* ФИНАЛЬНЫЙ ЭКРАН */}
+      {/* Финальный экран */}
       {isFinalStep && (
         <div className="space-y-4">
           <h2 className="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">
