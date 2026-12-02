@@ -48,15 +48,26 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP4Title: '4. Support:',
     privacyP4Text: 'For any questions regarding your artist account or releases, contact Dropper Support.',
     termsBtn: 'Terms of Use',
-    termsTitle: 'Terms of Use',
-    termsP1Title: '1. General Provisions:',
-    termsP1Text: 'Dropper provides artists with tools to create smart links and promotional download gates for music releases.',
-    termsP2Title: '2. Content & Copyright:',
-    termsP2Text: 'Artists are solely responsible for ensuring they hold all necessary rights and permissions for uploaded artwork and linked audio files.',
-    termsP3Title: '3. Prohibited Use:',
-    termsP3Text: 'Uploading malicious links, spam, or content that infringes third-party intellectual property rights is strictly prohibited.',
-    termsP4Title: '4. Service Availability:',
-    termsP4Text: 'The platform is provided "as is". Administration reserves the right to remove violating releases without prior notice.',
+    termsTitle: 'Terms and Conditions of Use',
+    termsUpdated: 'Last updated: December 2026 • Dropper Platform (Pool Team)',
+    termsS1Title: '1. Acceptance of Terms',
+    termsS1Text: 'By accessing, browsing, registering an account, creating smart links, or downloading content through the Dropper platform ("Service"), you acknowledge that you have read, understood, and agree to be legally bound by these Terms and Conditions of Use. If you do not agree with any part of these Terms, you must immediately discontinue use of the Service.',
+    termsS2Title: '2. Description of the Service',
+    termsS2Text: 'Dropper is an online promotional tool that enables music creators, producers, DJs, and record labels ("Artists") to generate Smart Links and promotional Download Gates. Dropper acts solely as a technical intermediary providing landing pages that link to third-party streaming platforms, social media channels, and external file-hosting services.',
+    termsS3Title: '3. Artist Accounts & Security',
+    termsS3Text: 'To create releases, Artists must register using a valid email address and password. You are strictly responsible for maintaining the confidentiality of your login credentials and for all activities occurring under your account. You agree to notify Dropper Support immediately of any unauthorized use of your account.',
+    termsS4Title: '4. Intellectual Property & Copyright Responsibility',
+    termsS4Text: 'Artists retain ownership of their original works. By publishing a release on Dropper, the Artist represents and warrants that they own or control 100% of the necessary copyrights, master rights, publishing rights, and third-party clearances (including samples, vocals, and remix permissions) for all uploaded cover artwork and linked audio files. Dropper does not verify copyright ownership and assumes no liability for copyright infringement committed by users.',
+    termsS5Title: '5. Copyright Complaints & Content Removal',
+    termsS5Text: 'Dropper respects the intellectual property rights of others. If you are a copyright owner or authorized agent and believe that any release page on Dropper infringes your copyright, please contact us via Support (@Andrew_Jester or niknesvet@gmail.com) with the release URL and proof of ownership. Upon receiving a valid notice, we will promptly remove or disable access to the infringing page.',
+    termsS6Title: '6. Prohibited Content & Conduct',
+    termsS6Text: 'You agree not to use Dropper to host, link, or distribute: (a) unlawful, defamatory, harassing, or abusive material; (b) malware, viruses, phishing pages, or deceptive redirects; (c) spam, automated bot traffic, or artificial manipulation of views; or (d) unauthorized leaks of unreleased commercial music. Administration reserves the right to suspend accounts and delete any release at its sole discretion without prior notice.',
+    termsS7Title: '7. Third-Party Links & External Platforms',
+    termsS7Text: 'Dropper integrates links to external services (such as Spotify, Apple Music, SoundCloud, Instagram, Telegram, Google Drive, and Dropbox). Dropper does not host audio files on its own servers and has no control over the availability, security, privacy policies, or terms of third-party websites. Accessing external links and downloading files is done entirely at your own risk.',
+    termsS8Title: '8. Disclaimer of Warranties & Limitation of Liability',
+    termsS8Text: 'THE SERVICE IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, DROPPER AND POOL TEAM SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, LOSS OF DATA, LOSS OF PROFITS, OR CLAIMS ARISING FROM USER-GENERATED CONTENT OR THIRD-PARTY DOWNLOADS.',
+    termsS9Title: '9. Modifications & Contact Information',
+    termsS9Text: 'We reserve the right to update or modify these Terms at any time. Continued use of Dropper after changes constitutes acceptance of the revised Terms. For legal inquiries, copyright notices, or support, contact Andrew Jester (Pool Team) at niknesvet@gmail.com or Telegram @Andrew_Jester.',
     artistAccess: 'Artist Access',
     welcomeBack: 'Welcome Back',
     createAccount: 'Create Account',
@@ -168,14 +179,25 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP4Text: 'По любым вопросам работы аккаунта или релизов вы можете обратиться в поддержку Dropper.',
     termsBtn: 'Пользовательское соглашение',
     termsTitle: 'Пользовательское соглашение',
-    termsP1Title: '1. Общие положения:',
-    termsP1Text: 'Сервис Dropper предоставляет музыкантам инструменты для создания смарт-линков и промо-страниц для распространения релизов.',
-    termsP2Title: '2. Авторские права и контент:',
-    termsP2Text: 'Артист самостоятельно несёт ответственность за наличие всех необходимых прав на загружаемые обложки и прикрепляемые аудиофайлы.',
-    termsP3Title: '3. Запрещённые действия:',
-    termsP3Text: 'Запрещается размещать вредоносные ссылки, спам, а также материалы, нарушающие авторские и смежные права третьих лиц.',
-    termsP4Title: '4. Условия предоставления:',
-    termsP4Text: 'Сервис предоставляется по принципу «как есть». Администрация вправе удалять релизы, нарушающие правила, без предварительного уведомления.',
+    termsUpdated: 'Последнее обновление: декабрь 2026 • Платформа Dropper (Pool Team)',
+    termsS1Title: '1. Принятие условий',
+    termsS1Text: 'Получая доступ к сайту, регистрируя аккаунт, создавая смарт-линки или скачивая материалы через платформу Dropper («Сервис»), вы подтверждаете, что ознакомились с настоящим Пользовательским соглашением, понимаете его и обязуетесь его соблюдать. Если вы не согласны с какими-либо положениями, немедленно прекратите использование Сервиса.',
+    termsS2Title: '2. Описание Сервиса',
+    termsS2Text: 'Dropper представляет собой онлайн-инструмент продвижения, позволяющий музыкантам, продюсерам, диджеям и лейблам («Артистам») создавать единые музыкальные ссылки (Smart Links) и промо-страницы для скачивания (Download Gates). Сервис выступает исключительно техническим посредником, объединяющим ссылки на стриминговые площадки, социальные сети и внешние файлообменники.',
+    termsS3Title: '3. Аккаунты артистов и безопасность',
+    termsS3Text: 'Для публикации релизов Артист проходит регистрацию с указанием действующего email и пароля. Вы несёте полную ответственность за сохранность своих учётных данных и за все действия, совершённые под вашим аккаунтом. При подозрении на несанкционированный доступ вы обязаны незамедлительно уведомить службу поддержки Dropper.',
+    termsS4Title: '4. Интеллектуальная собственность и авторские права',
+    termsS4Text: 'Все права на оригинальные произведения сохраняются за их авторами. Размещая релиз на Dropper, Артист гарантирует, что обладает 100% необходимых авторских и смежных прав, прав на фонограмму и разрешений от третьих лиц (включая очистку сэмплов, вокальных партий и прав на ремиксы) в отношении загружаемых обложек и прикрепляемых аудиофайлов. Администрация Dropper не проверяет правовой статус контента и не несёт ответственности за нарушения авторских прав, допущенные пользователями.',
+    termsS5Title: '5. Жалобы правообладателей и удаление контента',
+    termsS5Text: 'Dropper уважает интеллектуальную собственность правообладателей. Если вы являетесь правообладателем или его официальным представителем и считаете, что страница релиза на Dropper нарушает ваши права, направьте обращение в поддержку (@Andrew_Jester или niknesvet@gmail.com) с указанием прямой ссылки на страницу и подтверждением прав. После проверки обращения доступ к спорной странице будет оперативно заблокирован.',
+    termsS6Title: '6. Запрещённый контент и правила поведения',
+    termsS6Text: 'При использовании Сервиса строго запрещается размещать или распространять: (а) материалы, нарушающие действующее законодательство, содержащие клевету или оскорбления; (б) вредоносное ПО, вирусы, фишинговые ссылки и скрытые редиректы; (в) спам и искусственную накрутку просмотров; (г) нелегальные сливы неизданных коммерческих релизов. Администрация вправе удалить любой релиз или заблокировать аккаунт при нарушении правил без предварительного уведомления.',
+    termsS7Title: '7. Сторонние ссылки и внешние площадки',
+    termsS7Text: 'Страницы Dropper содержат ссылки на внешние ресурсы (Spotify, Apple Music, SoundCloud, Instagram, Telegram, Google Drive, Dropbox и др.). Сервис не хранит аудиофайлы на собственных серверах и не контролирует доступность, безопасность или политику конфиденциальности сторонних сайтов. Переход по внешним ссылкам и скачивание файлов осуществляются пользователем на свой собственный риск.',
+    termsS8Title: '8. Отказ от гарантий и ограничение ответственности',
+    termsS8Text: 'СЕРВИС ПРЕДОСТАВЛЯЕТСЯ НА УСЛОВИЯХ «КАК ЕСТЬ» (AS IS) И «ПО МЕРЕ ДОСТУПНОСТИ» БЕЗ КАКИХ-ЛИБО ПРЯМЫХ ИЛИ КОСВЕННЫХ ГАРАНТИЙ. В МАКСИМАЛЬНОЙ СТЕПЕНИ, ДОПУСТИМОЙ ЗАКОНОМ, DROPPER И POOL TEAM НЕ НЕСУТ ОТВЕТСТВЕННОСТИ ЗА ЛЮБЫЕ ПРЯМЫЕ ИЛИ КОСВЕННЫЕ УБЫТКИ, УПУЩЕННУЮ ВЫГОДУ, ПОТЕРЮ ДАННЫХ ИЛИ ПРЕТЕНЗИИ, СВЯЗАННЫЕ С КОНТЕНТОМ ПОЛЬЗОВАТЕЛЕЙ ИЛИ СКАЧИВАНИЕМ ФАЙЛОВ СО СТОРОННИХ РЕСУРСОВ.',
+    termsS9Title: '9. Изменение условий и контакты',
+    termsS9Text: 'Администрация оставляет за собой право обновлять настоящее Соглашение в любое время. Продолжение использования Сервиса после публикации изменений означает ваше согласие с новой редакцией. По юридическим вопросам, жалобам правообладателей и вопросам поддержки обращайтесь к Andrew Jester (Pool Team): niknesvet@gmail.com или Telegram @Andrew_Jester.',
     artistAccess: 'Вход для артистов',
     welcomeBack: 'С возвращением',
     createAccount: 'Создать аккаунт',
@@ -286,15 +308,26 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP4Title: '4. Soporte:',
     privacyP4Text: 'Para cualquier consulta sobre tu cuenta o lanzamientos, contacta al Soporte de Dropper.',
     termsBtn: 'Términos de Uso',
-    termsTitle: 'Términos de Uso',
-    termsP1Title: '1. Disposiciones generales:',
-    termsP1Text: 'Dropper ofrece a los artistas herramientas para crear smart links y páginas promocionales de descarga.',
-    termsP2Title: '2. Derechos de autor:',
-    termsP2Text: 'Los artistas son responsables de poseer todos los derechos necesarios sobre las portadas y archivos enlazados.',
-    termsP3Title: '3. Uso prohibido:',
-    termsP3Text: 'Está prohibido subir enlaces maliciosos, spam o contenido que infrinja derechos de terceros.',
-    termsP4Title: '4. Disponibilidad:',
-    termsP4Text: 'El servicio se ofrece tal cual. La administración puede eliminar lanzamientos que infrinjan las normas.',
+    termsTitle: 'Términos y Condiciones de Uso',
+    termsUpdated: 'Última actualización: Diciembre 2026 • Plataforma Dropper (Pool Team)',
+    termsS1Title: '1. Aceptación de los Términos',
+    termsS1Text: 'Al acceder, navegar, registrar una cuenta, crear smart links o descargar contenido a través de Dropper ("Servicio"), reconoces que has leído, comprendido y aceptas estar legalmente sujeto a estos Términos y Condiciones de Uso.',
+    termsS2Title: '2. Descripción del Servicio',
+    termsS2Text: 'Dropper es una herramienta promocional en línea que permite a artistas, productores, DJs y sellos discográficos ("Artistas") generar Smart Links y páginas de descarga promocional (Download Gates). Dropper actúa únicamente como intermediario técnico que enlaza plataformas de streaming y almacenamiento externo.',
+    termsS3Title: '3. Cuentas de Artistas y Seguridad',
+    termsS3Text: 'Para publicar lanzamientos, los Artistas deben registrarse con un correo electrónico válido. Eres responsable de mantener la confidencialidad de tus credenciales y de toda actividad realizada bajo tu cuenta.',
+    termsS4Title: '4. Propiedad Intelectual y Derechos de Autor',
+    termsS4Text: 'Los Artistas conservan la titularidad de sus obras originales. Al publicar un lanzamiento en Dropper, el Artista garantiza que posee el 100% de los derechos de autor, derechos fonográficos y licencias necesarias (incluidos samples, voces y permisos de remix) para las portadas y archivos de audio enlazados.',
+    termsS5Title: '5. Reclamaciones de Copyright y Retirada',
+    termsS5Text: 'Dropper respeta los derechos de propiedad intelectual. Si eres titular de derechos y consideras que una página infringe tu copyright, contáctanos vía Soporte (@Andrew_Jester o niknesvet@gmail.com) con la URL y prueba de titularidad para proceder a su retirada inmediata.',
+    termsS6Title: '6. Contenido y Conducta Prohibidos',
+    termsS6Text: 'Queda estrictamente prohibido utilizar Dropper para distribuir contenido ilegal, malware, phishing, spam, manipulación artificial de visitas o filtraciones no autorizadas de música comercial. La administración podrá eliminar lanzamientos o suspender cuentas sin previo aviso.',
+    termsS7Title: '7. Enlaces de Terceros',
+    termsS7Text: 'Dropper enlaza servicios externos (Spotify, Apple Music, SoundCloud, Instagram, Telegram, Google Drive, Dropbox). Dropper no aloja archivos de audio en sus servidores y no se responsabiliza por la disponibilidad o seguridad de sitios externos.',
+    termsS8Title: '8. Exención de Garantías y Limitación de Responsabilidad',
+    termsS8Text: 'EL SERVICIO SE PROPORCIONA "TAL CUAL" Y "SEGÚN DISPONIBILIDAD" SIN GARANTÍAS DE NINGÚN TIPO. EN LA MÁXIMA MEDIDA PERMITIDA POR LA LEY, DROPPER Y POOL TEAM NO SERÁN RESPONSABLES POR DAÑOS INDIRECTOS, PÉRDIDA DE DATOS O RECLAMACIONES DERIVADAS DEL CONTENIDO DE USUARIOS.',
+    termsS9Title: '9. Modificaciones y Contacto',
+    termsS9Text: 'Nos reservamos el derecho de actualizar estos Términos en cualquier momento. Para consultas legales o soporte, contacta a Andrew Jester (Pool Team) en niknesvet@gmail.com o Telegram @Andrew_Jester.',
     artistAccess: 'Acceso Artistas',
     welcomeBack: 'Bienvenido',
     createAccount: 'Crear Cuenta',
@@ -404,16 +437,27 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP3Text: '界面语言偏好保存在您的浏览器本地，页面浏览量为匿名统计。',
     privacyP4Title: '4. 客户支持：',
     privacyP4Text: '如有任何关于账户或发行的疑问，请联系 Dropper 支持团队。',
-    termsBtn: '用户协议',
-    termsTitle: '用户协议',
-    termsP1Title: '1. 总则：',
-    termsP1Text: 'Dropper 为艺术家提供创建音乐智能链接和推广下载页面的工具。',
-    termsP2Title: '2. 版权与内容：',
-    termsP2Text: '艺术家对其上传的封面和链接的音频文件拥有合法权利负全部责任。',
-    termsP3Title: '3. 禁止行为：',
-    termsP3Text: '严禁发布恶意链接、垃圾信息或侵犯第三方知识产权的内容。',
-    termsP4Title: '4. 服务条款：',
-    termsP4Text: '本平台按“现状”提供，管理员有权在不事先通知的情况下删除违规内容。',
+    termsBtn: '用户使用条款',
+    termsTitle: '用户使用条款与条件',
+    termsUpdated: '最后更新：2026年12月 • Dropper 平台 (Pool Team)',
+    termsS1Title: '1. 条款的接受',
+    termsS1Text: '通过访问、浏览、注册账户、创建智能链接或通过 Dropper 平台（“服务”）下载内容，即表示您已阅读、理解并同意受本使用条款和条件的法律约束。如果您不同意本条款的任何部分，请立即停止使用本服务。',
+    termsS2Title: '2. 服务说明',
+    termsS2Text: 'Dropper 是一款在线推广工具，使音乐创作者、制作人、DJ 和唱片公司（“艺术家”）能够生成智能链接（Smart Links）和推广下载页面（Download Gates）。Dropper 仅作为技术中介，提供指向第三方流媒体平台、社交频道和外部文件托管服务的着陆页。',
+    termsS3Title: '3. 艺术家账户与安全',
+    termsS3Text: '要发布作品，艺术家必须使用有效的电子邮件地址和密码注册。您对维护登录凭据的机密性以及您账户下发生的所有活动负全部责任。',
+    termsS4Title: '4. 知识产权与版权责任',
+    termsS4Text: '艺术家保留其原创作品的所有权。在 Dropper 上发布作品即表示艺术家声明并保证其拥有或控制所上传封面和链接音频文件的 100% 必要版权、母带权及第三方授权（包括采样、人声和混音许可）。Dropper 不核实版权归属，也不对用户的版权侵权行为承担任何责任。',
+    termsS5Title: '5. 版权投诉与内容移除',
+    termsS5Text: 'Dropper 尊重他人的知识产权。如果您是版权所有者或授权代理人，认为 Dropper 上的任何发行页面侵犯了您的版权，请通过客服支持（@Andrew_Jester 或 niknesvet@gmail.com）联系我们并提供链接及权属证明，我们将及时移除相关页面。',
+    termsS6Title: '6. 禁止的内容与行为',
+    termsS6Text: '严禁利用 Dropper 传播非法、诽谤性内容、恶意软件、钓鱼链接、垃圾信息、虚假刷量或未经授权泄露的商业音乐。管理员有权在不事先通知的情况下删除违规内容或封禁账户。',
+    termsS7Title: '7. 第三方链接与外部平台',
+    termsS7Text: 'Dropper 集成了指向外部服务（如 Spotify、Apple Music、SoundCloud、Instagram、Telegram、Google Drive 和 Dropbox）的链接。Dropper 不在自有服务器上托管音频文件，也不对第三方网站的可用性或安全性负责。',
+    termsS8Title: '8. 免责声明与责任限制',
+    termsS8Text: '本服务按“现状”和“可用”基础提供，不附带任何明示或暗示的保证。在适用法律允许的最大范围内，DROPPER 和 POOL TEAM 不对因用户生成内容或第三方下载引起的任何间接、附带或惩罚性损害承担责任。',
+    termsS9Title: '9. 条款修改与联系方式',
+    termsS9Text: '我们保留随时更新或修改本条款的权利。修改后继续使用 Dropper 即表示接受修订后的条款。如有法律咨询或支持需求，请联系 Andrew Jester (Pool Team)：niknesvet@gmail.com 或 Telegram @Andrew_Jester。',
     artistAccess: '艺术家登录',
     welcomeBack: '欢迎回来',
     createAccount: '创建账户',
@@ -611,6 +655,18 @@ export function TermsLinkButton() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
+  const sections = [
+    { title: t('termsS1Title'), text: t('termsS1Text') },
+    { title: t('termsS2Title'), text: t('termsS2Text') },
+    { title: t('termsS3Title'), text: t('termsS3Text') },
+    { title: t('termsS4Title'), text: t('termsS4Text') },
+    { title: t('termsS5Title'), text: t('termsS5Text') },
+    { title: t('termsS6Title'), text: t('termsS6Text') },
+    { title: t('termsS7Title'), text: t('termsS7Text') },
+    { title: t('termsS8Title'), text: t('termsS8Text') },
+    { title: t('termsS9Title'), text: t('termsS9Text') },
+  ];
+
   return (
     <>
       <button
@@ -628,42 +684,39 @@ export function TermsLinkButton() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-zinc-900 border border-white/15 rounded-[28px] p-6 md:p-8 max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl text-zinc-200"
+            className="bg-zinc-900 border border-white/15 rounded-[28px] p-6 md:p-8 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-[0_24px_90px_rgba(0,0,0,0.95)] text-zinc-200"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-white tracking-tight">
-                {t('termsTitle')}
-              </h2>
+            <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-white/10">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                  {t('termsTitle')}
+                </h2>
+                <p className="text-[11px] text-zinc-500 mt-1">{t('termsUpdated')}</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs leading-relaxed overflow-y-auto pr-2 text-zinc-400">
-              <p>
-                <strong className="text-zinc-200">{t('termsP1Title')}</strong> {t('termsP1Text')}
-              </p>
-              <p>
-                <strong className="text-zinc-200">{t('termsP2Title')}</strong> {t('termsP2Text')}
-              </p>
-              <p>
-                <strong className="text-zinc-200">{t('termsP3Title')}</strong> {t('termsP3Text')}
-              </p>
-              <p>
-                <strong className="text-zinc-200">{t('termsP4Title')}</strong> {t('termsP4Text')}
-              </p>
+            <div className="space-y-4 text-xs leading-relaxed overflow-y-auto pr-2 text-zinc-400">
+              {sections.map((sec, idx) => (
+                <div key={idx} className="space-y-1">
+                  <h3 className="text-zinc-100 font-bold text-[13px]">{sec.title}</h3>
+                  <p>{sec.text}</p>
+                </div>
+              ))}
             </div>
 
-            <div className="pt-5 mt-5 flex justify-end border-t border-white/10">
+            <div className="pt-4 mt-4 flex justify-end border-t border-white/10">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-xs bg-white text-black hover:bg-zinc-200 font-bold px-5 py-2 rounded-xl transition-all cursor-pointer"
+                className="text-xs bg-white text-black hover:bg-zinc-200 font-bold px-5 py-2.5 rounded-xl transition-all cursor-pointer"
               >
                 {t('close')}
               </button>
