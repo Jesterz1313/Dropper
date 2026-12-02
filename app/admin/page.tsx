@@ -256,11 +256,11 @@ export default function AdminPage() {
 
         <div className="w-full max-w-md bg-zinc-900/75 backdrop-blur-2xl border border-white/10 p-8 rounded-[32px] shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative z-10">
           <div className="flex items-center justify-between mb-6">
-            <Link href="/" className="flex items-center gap-2 group">
-              <span className="w-2 h-2 rounded-full bg-white" />
-              <span className="text-xs font-black tracking-[0.22em] text-white uppercase">
-                DROPPER
-              </span>
+            <Link
+              href="/"
+              className="inline-block text-lg font-black tracking-tighter uppercase bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent hover:opacity-80 active:scale-[0.98] transition-all"
+            >
+              DROPPER
             </Link>
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
               {t('artistAccess')}
@@ -353,11 +353,11 @@ export default function AdminPage() {
       <div className="max-w-6xl mx-auto relative z-10 pt-4">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-white/10">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2 mb-2 group">
-              <span className="w-2 h-2 rounded-full bg-white" />
-              <span className="text-[11px] font-black tracking-[0.22em] text-zinc-300 group-hover:text-white uppercase transition-colors">
-                DROPPER
-              </span>
+            <Link
+              href="/"
+              className="inline-block text-xl sm:text-2xl font-black tracking-tighter uppercase bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent hover:opacity-80 active:scale-[0.98] transition-all mb-1.5"
+            >
+              DROPPER
             </Link>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {t('artistPortal')}
