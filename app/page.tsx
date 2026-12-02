@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useLanguage } from '../language-provider';
+import { useLanguage, TermsLinkButton } from '../language-provider';
 
 export default function HomePage() {
   const { t } = useLanguage();
@@ -33,7 +33,11 @@ export default function HomePage() {
 
       <footer className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-medium tracking-wider text-zinc-500 z-10">
         <span className="uppercase tracking-[0.18em] text-zinc-600">Dropper Platform</span>
-        <span>By: Andrew Jester from Pool Team</span>
+        <div className="flex items-center gap-3">
+          <TermsLinkButton />
+          <span className="text-zinc-700">•</span>
+          <span>By: Andrew Jester from Pool Team</span>
+        </div>
       </footer>
     </main>
   );

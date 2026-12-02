@@ -47,6 +47,16 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP3Text: 'We store language preferences locally in your browser and count anonymous release page views.',
     privacyP4Title: '4. Support:',
     privacyP4Text: 'For any questions regarding your artist account or releases, contact Dropper Support.',
+    termsBtn: 'Terms of Use',
+    termsTitle: 'Terms of Use',
+    termsP1Title: '1. General Provisions:',
+    termsP1Text: 'Dropper provides artists with tools to create smart links and promotional download gates for music releases.',
+    termsP2Title: '2. Content & Copyright:',
+    termsP2Text: 'Artists are solely responsible for ensuring they hold all necessary rights and permissions for uploaded artwork and linked audio files.',
+    termsP3Title: '3. Prohibited Use:',
+    termsP3Text: 'Uploading malicious links, spam, or content that infringes third-party intellectual property rights is strictly prohibited.',
+    termsP4Title: '4. Service Availability:',
+    termsP4Text: 'The platform is provided "as is". Administration reserves the right to remove violating releases without prior notice.',
     artistAccess: 'Artist Access',
     welcomeBack: 'Welcome Back',
     createAccount: 'Create Account',
@@ -156,6 +166,16 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP3Text: 'Выбранный язык интерфейса хранится локально в вашем браузере, а просмотры страниц учитываются анонимно.',
     privacyP4Title: '4. Поддержка:',
     privacyP4Text: 'По любым вопросам работы аккаунта или релизов вы можете обратиться в поддержку Dropper.',
+    termsBtn: 'Пользовательское соглашение',
+    termsTitle: 'Пользовательское соглашение',
+    termsP1Title: '1. Общие положения:',
+    termsP1Text: 'Сервис Dropper предоставляет музыкантам инструменты для создания смарт-линков и промо-страниц для распространения релизов.',
+    termsP2Title: '2. Авторские права и контент:',
+    termsP2Text: 'Артист самостоятельно несёт ответственность за наличие всех необходимых прав на загружаемые обложки и прикрепляемые аудиофайлы.',
+    termsP3Title: '3. Запрещённые действия:',
+    termsP3Text: 'Запрещается размещать вредоносные ссылки, спам, а также материалы, нарушающие авторские и смежные права третьих лиц.',
+    termsP4Title: '4. Условия предоставления:',
+    termsP4Text: 'Сервис предоставляется по принципу «как есть». Администрация вправе удалять релизы, нарушающие правила, без предварительного уведомления.',
     artistAccess: 'Вход для артистов',
     welcomeBack: 'С возвращением',
     createAccount: 'Создать аккаунт',
@@ -265,6 +285,16 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP3Text: 'La selección de idioma se guarda localmente en tu navegador y las visitas se cuentan de forma anónima.',
     privacyP4Title: '4. Soporte:',
     privacyP4Text: 'Para cualquier consulta sobre tu cuenta o lanzamientos, contacta al Soporte de Dropper.',
+    termsBtn: 'Términos de Uso',
+    termsTitle: 'Términos de Uso',
+    termsP1Title: '1. Disposiciones generales:',
+    termsP1Text: 'Dropper ofrece a los artistas herramientas para crear smart links y páginas promocionales de descarga.',
+    termsP2Title: '2. Derechos de autor:',
+    termsP2Text: 'Los artistas son responsables de poseer todos los derechos necesarios sobre las portadas y archivos enlazados.',
+    termsP3Title: '3. Uso prohibido:',
+    termsP3Text: 'Está prohibido subir enlaces maliciosos, spam o contenido que infrinja derechos de terceros.',
+    termsP4Title: '4. Disponibilidad:',
+    termsP4Text: 'El servicio se ofrece tal cual. La administración puede eliminar lanzamientos que infrinjan las normas.',
     artistAccess: 'Acceso Artistas',
     welcomeBack: 'Bienvenido',
     createAccount: 'Crear Cuenta',
@@ -374,6 +404,16 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     privacyP3Text: '界面语言偏好保存在您的浏览器本地，页面浏览量为匿名统计。',
     privacyP4Title: '4. 客户支持：',
     privacyP4Text: '如有任何关于账户或发行的疑问，请联系 Dropper 支持团队。',
+    termsBtn: '用户协议',
+    termsTitle: '用户协议',
+    termsP1Title: '1. 总则：',
+    termsP1Text: 'Dropper 为艺术家提供创建音乐智能链接和推广下载页面的工具。',
+    termsP2Title: '2. 版权与内容：',
+    termsP2Text: '艺术家对其上传的封面和链接的音频文件拥有合法权利负全部责任。',
+    termsP3Title: '3. 禁止行为：',
+    termsP3Text: '严禁发布恶意链接、垃圾信息或侵犯第三方知识产权的内容。',
+    termsP4Title: '4. 服务条款：',
+    termsP4Text: '本平台按“现状”提供，管理员有权在不事先通知的情况下删除违规内容。',
     artistAccess: '艺术家登录',
     welcomeBack: '欢迎回来',
     createAccount: '创建账户',
@@ -564,5 +604,73 @@ export function LanguageSwitcher() {
         </div>
       )}
     </div>
+  );
+}
+
+export function TermsLinkButton() {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-[11px] font-medium tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+      >
+        {t('termsBtn')}
+      </button>
+
+      {open && (
+        <div
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md text-left"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-zinc-900 border border-white/15 rounded-[28px] p-6 md:p-8 max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl text-zinc-200"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-white tracking-tight">
+                {t('termsTitle')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs leading-relaxed overflow-y-auto pr-2 text-zinc-400">
+              <p>
+                <strong className="text-zinc-200">{t('termsP1Title')}</strong> {t('termsP1Text')}
+              </p>
+              <p>
+                <strong className="text-zinc-200">{t('termsP2Title')}</strong> {t('termsP2Text')}
+              </p>
+              <p>
+                <strong className="text-zinc-200">{t('termsP3Title')}</strong> {t('termsP3Text')}
+              </p>
+              <p>
+                <strong className="text-zinc-200">{t('termsP4Title')}</strong> {t('termsP4Text')}
+              </p>
+            </div>
+
+            <div className="pt-5 mt-5 flex justify-end border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="text-xs bg-white text-black hover:bg-zinc-200 font-bold px-5 py-2 rounded-xl transition-all cursor-pointer"
+              >
+                {t('close')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
