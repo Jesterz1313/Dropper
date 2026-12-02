@@ -55,7 +55,9 @@ export default function AdminPage() {
       if (session) loadUserData(session.user.id);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       if (session) loadUserData(session.user.id);
     });
@@ -233,7 +235,9 @@ export default function AdminPage() {
     if (contacts.length === 0) return;
     const csvContent =
       'data:text/csv;charset=utf-8,' +
-      ['Email,Date'].concat(contacts.map((c) => `${c.email},${new Date(c.created_at).toISOString()}`)).join('\n');
+      ['Email,Date']
+        .concat(contacts.map((c) => `${c.email},${new Date(c.created_at).toISOString()}`))
+        .join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
@@ -245,59 +249,78 @@ export default function AdminPage() {
 
   if (!session) {
     return (
-      <main className="min-h-screen bg-[#060913] text-white flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#0c1324] border border-blue-600/30 p-8 rounded-3xl shadow-2xl shadow-blue-950/70">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-3 h-3 rounded-full bg-blue-500 shadow-lg shadow-blue-500"></span>
-            <h1 className="text-xl font-black tracking-widest text-blue-400 uppercase">DROPPER</h1>
+      <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden selection:bg-white selection:text-black">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_65%,transparent_100%)] pointer-events-none" />
+
+        <div className="w-full max-w-md bg-zinc-900/75 backdrop-blur-2xl border border-white/10 p-8 rounded-[32px] shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative z-10">
+          <div className="flex items-center justify-between mb-6">
+            <Link href="/" className="flex items-center gap-2 group">
+              <span className="w-2 h-2 rounded-full bg-white" />
+              <span className="text-xs font-black tracking-[0.22em] text-white uppercase">
+                DROPPER
+              </span>
+            </Link>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              Artist Access
+            </span>
           </div>
-          <h2 className="text-2xl font-bold mb-6 text-white">
-            {isSignUp ? 'Create Artist Account' : 'Sign In'}
-          </h2>
+
+          <h1 className="text-2xl font-bold mb-1.5 text-white tracking-tight">
+            {isSignUp ? 'Create Account' : 'Welcome Back'}
+          </h1>
+          <p className="text-xs text-zinc-400 mb-6">
+            {isSignUp
+              ? 'Register to launch smart links and download gates.'
+              : 'Sign in to manage your releases and fan leads.'}
+          </p>
 
           {errorMsg && (
-            <p className="mb-4 text-xs text-rose-400 bg-rose-950/40 p-3 rounded-xl border border-rose-900/50">
+            <p className="mb-4 text-xs text-red-300 bg-red-500/10 p-3.5 rounded-xl border border-red-500/30">
               {errorMsg}
             </p>
           )}
           {successMsg && (
-            <p className="mb-4 text-xs text-blue-300 bg-blue-950/40 p-3 rounded-xl border border-blue-800/50">
+            <p className="mb-4 text-xs text-emerald-300 bg-emerald-500/10 p-3.5 rounded-xl border border-emerald-500/30">
               {successMsg}
             </p>
           )}
 
           <form onSubmit={handleAuth} className="space-y-4">
             <div>
-              <label className="text-xs text-blue-300 font-semibold uppercase tracking-wider">Email</label>
+              <label className="text-[11px] text-zinc-400 font-semibold uppercase tracking-[0.14em]">
+                Email
+              </label>
               <input
                 type="email"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full mt-1.5 bg-[#141e36] border border-blue-900/60 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
               />
             </div>
             <div>
-              <label className="text-xs text-blue-300 font-semibold uppercase tracking-wider">Password</label>
+              <label className="text-[11px] text-zinc-400 font-semibold uppercase tracking-[0.14em]">
+                Password
+              </label>
               <input
                 type="password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full mt-1.5 bg-[#141e36] border border-blue-900/60 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
               />
             </div>
             <button
               type="submit"
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 font-bold text-white rounded-xl shadow-lg shadow-blue-600/40 transition-all cursor-pointer"
+              className="w-full py-3.5 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] font-bold text-xs uppercase tracking-[0.16em] rounded-xl shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
             >
-              {isSignUp ? 'Sign Up' : 'Sign In'}
+              {isSignUp ? 'Create Account' : 'Sign In'}
             </button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-6 pt-5 border-t border-white/10 text-center">
             <button
               type="button"
               onClick={() => {
@@ -305,12 +328,18 @@ export default function AdminPage() {
                 setErrorMsg('');
                 setSuccessMsg('');
               }}
-              className="text-xs text-blue-400 hover:text-blue-300 underline underline-offset-4 cursor-pointer"
+              className="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
               {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
             </button>
           </div>
         </div>
+
+        <footer className="mt-8 relative z-10 text-center">
+          <p className="text-[11px] font-medium tracking-wider text-zinc-500">
+            By: Andrew Jester from Pool Team
+          </p>
+        </footer>
       </main>
     );
   }
@@ -318,85 +347,99 @@ export default function AdminPage() {
   const isOwner = session?.user?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase();
 
   return (
-    <main className="min-h-screen bg-[#060913] text-slate-100 p-6 md:p-12 relative overflow-hidden">
-      <div className="absolute top-0 left-1/3 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+    <main className="min-h-screen bg-[#09090b] text-zinc-100 p-5 sm:p-8 md:p-12 relative overflow-hidden selection:bg-white selection:text-black">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-white/[0.025] rounded-full blur-[130px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
-        <div className="flex justify-between items-center mb-8">
+        {/* Top Navigation Bar */}
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-white/10">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-md shadow-blue-500"></span>
-              <span className="text-xs font-black tracking-widest text-blue-400 uppercase">DROPPER</span>
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-white mt-1">Artist Portal</h1>
-            <p className="text-xs text-slate-400 mt-0.5">{session.user.email}</p>
+            <Link href="/" className="inline-flex items-center gap-2 mb-2 group">
+              <span className="w-2 h-2 rounded-full bg-white" />
+              <span className="text-[11px] font-black tracking-[0.22em] text-zinc-300 group-hover:text-white uppercase transition-colors">
+                DROPPER
+              </span>
+            </Link>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Artist Portal
+            </h1>
+            <p className="text-xs text-zinc-400 mt-0.5 font-mono">{session.user.email}</p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {isOwner && (
               <Link
                 href="/admin/master"
-                className="px-4 py-2 text-xs font-black bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
+                className="px-4 py-2.5 text-xs font-bold bg-white text-black hover:bg-zinc-200 active:scale-[0.98] rounded-xl shadow-[0_4px_20px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
               >
                 ★ Master Hub
               </Link>
             )}
             <button
               onClick={handleLogout}
-              className="px-4 py-2 text-xs font-bold bg-[#141e36] hover:bg-blue-950 border border-blue-800/40 rounded-xl transition-all text-blue-200 cursor-pointer"
+              className="px-4 py-2.5 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 rounded-xl transition-all text-zinc-200 cursor-pointer"
             >
               Sign Out
             </button>
           </div>
-        </div>
+        </header>
 
         {errorMsg && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-950/40 border border-rose-900/50 text-rose-300 text-xs">
+          <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs">
             {errorMsg}
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Create Release Form */}
-          <div className="lg:col-span-7 bg-[#0c1324] border border-blue-900/40 rounded-3xl p-6 md:p-8 shadow-2xl shadow-blue-950/40">
-            <h2 className="text-lg font-bold mb-6 text-white flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-              New Smart Link
-            </h2>
+          <div className="lg:col-span-7 bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 md:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-base font-bold text-white tracking-tight">
+                Create Smart Link
+              </h2>
+              <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/10">
+                New Release
+              </span>
+            </div>
 
-            <form onSubmit={handleCreateRelease} className="space-y-4">
+            <form onSubmit={handleCreateRelease} className="space-y-5">
+              {/* Track & Artist */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-blue-300">Track Title *</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                    Track Title *
+                  </label>
                   <input
                     type="text"
                     placeholder="Midnight Drive"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     required
-                    className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
+                    className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-blue-300">Artist *</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                    Artist *
+                  </label>
                   <input
                     type="text"
-                    placeholder="DJ Yavin"
+                    placeholder="Andrew Jester"
                     value={artist}
                     onChange={(e) => setArtist(e.target.value)}
                     required
-                    className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
+                    className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
                   />
                 </div>
               </div>
 
-              {/* Cover Artwork File (Limited to 5MB) */}
-              <div className="p-4 bg-[#101930] rounded-2xl border border-blue-800/40 space-y-2">
+              {/* Cover Artwork File */}
+              <div className="p-4 bg-zinc-950/70 rounded-2xl border border-white/10 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-blue-400">
-                    Cover Artwork (JPG, PNG)
+                  <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
+                    Cover Artwork (JPG, PNG, WEBP)
                   </label>
-                  <span className="text-[10px] font-mono text-slate-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-800/50">
+                  <span className="text-[10px] font-mono text-zinc-400 bg-white/[0.05] px-2 py-0.5 rounded border border-white/10">
                     Max 5 MB
                   </span>
                 </div>
@@ -404,136 +447,162 @@ export default function AdminPage() {
                   type="file"
                   accept="image/png,image/jpeg,image/webp,image/jpg"
                   onChange={handleCoverChange}
-                  className="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-500 file:cursor-pointer"
+                  className="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-white file:text-black file:text-xs file:font-bold hover:file:bg-zinc-200 file:transition-colors file:cursor-pointer"
                 />
               </div>
 
               {/* Download URL */}
               <div>
-                <label className="text-xs font-semibold text-blue-300">Download URL (Google Drive / Dropbox)</label>
+                <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  Download Gate URL (Google Drive / Dropbox)
+                </label>
                 <input
                   type="url"
                   placeholder="https://drive.google.com/..."
                   value={downloadUrl}
                   onChange={(e) => setDownloadUrl(e.target.value)}
-                  className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
+                  className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
                 />
               </div>
 
               {/* Streaming Links */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-blue-300">Spotify URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://open.spotify.com/..."
-                    value={spotifyUrl}
-                    onChange={(e) => setSpotifyUrl(e.target.value)}
-                    className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
-                  />
+              <div className="pt-2 border-t border-white/10">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3">
+                  Streaming Platforms
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[11px] font-medium text-zinc-400">Spotify URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://open.spotify.com/..."
+                      value={spotifyUrl}
+                      onChange={(e) => setSpotifyUrl(e.target.value)}
+                      className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-medium text-zinc-400">Apple Music URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://music.apple.com/..."
+                      value={appleMusicUrl}
+                      onChange={(e) => setAppleMusicUrl(e.target.value)}
+                      className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-xs font-semibold text-blue-300">Apple Music URL</label>
+
+                <div className="mt-4">
+                  <label className="text-[11px] font-medium text-zinc-400">SoundCloud URL</label>
                   <input
                     type="url"
-                    placeholder="https://music.apple.com/..."
-                    value={appleMusicUrl}
-                    onChange={(e) => setAppleMusicUrl(e.target.value)}
-                    className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
+                    placeholder="https://soundcloud.com/..."
+                    value={soundcloudUrl}
+                    onChange={(e) => setSoundcloudUrl(e.target.value)}
+                    className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
                   />
                 </div>
               </div>
 
-              {/* SoundCloud URL */}
-              <div>
-                <label className="text-xs font-semibold text-blue-300">SoundCloud URL</label>
-                <input
-                  type="url"
-                  placeholder="https://soundcloud.com/..."
-                  value={soundcloudUrl}
-                  onChange={(e) => setSoundcloudUrl(e.target.value)}
-                  className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
-                />
-              </div>
-
-              {/* Social Links (Instagram & Telegram) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-semibold text-blue-300">Instagram URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://instagram.com/..."
-                    value={instagramUrl}
-                    onChange={(e) => setInstagramUrl(e.target.value)}
-                    className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-blue-300">Telegram URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://t.me/..."
-                    value={telegramUrl}
-                    onChange={(e) => setTelegramUrl(e.target.value)}
-                    className="w-full mt-1 bg-[#141e36] border border-blue-900/50 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400"
-                  />
+              {/* Social Links */}
+              <div className="pt-2 border-t border-white/10">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 mb-3">
+                  Social Channels (Gate Steps)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[11px] font-medium text-zinc-400">Instagram URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://instagram.com/..."
+                      value={instagramUrl}
+                      onChange={(e) => setInstagramUrl(e.target.value)}
+                      className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-medium text-zinc-400">Telegram URL</label>
+                    <input
+                      type="url"
+                      placeholder="https://t.me/..."
+                      value={telegramUrl}
+                      onChange={(e) => setTelegramUrl(e.target.value)}
+                      className="w-full mt-1.5 bg-zinc-950/90 border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+                    />
+                  </div>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={uploading}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 disabled:opacity-50 text-white font-bold rounded-2xl shadow-lg transition-all cursor-pointer"
+                className="w-full py-4 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.16em] rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.12)] transition-all cursor-pointer disabled:cursor-not-allowed"
               >
-                {uploading ? 'Uploading cover...' : '+ Create Smart Link'}
+                {uploading ? 'Uploading Artwork...' : '+ Create Smart Link'}
               </button>
             </form>
           </div>
 
           {/* Releases & Contacts */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-[#0c1324] border border-blue-900/40 rounded-3xl p-6 shadow-xl">
-              <h2 className="text-base font-bold mb-4 text-white flex justify-between items-center">
-                <span>My Releases</span>
-                <span className="text-xs text-blue-300 bg-blue-950/80 px-2.5 py-1 rounded-lg border border-blue-800/50 font-mono">
+            {/* My Releases */}
+            <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-base font-bold text-white tracking-tight">My Releases</h2>
+                <span className="text-xs text-zinc-300 bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10 font-mono">
                   {releases.length}
                 </span>
-              </h2>
+              </div>
 
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
                 {releases.length === 0 ? (
-                  <p className="text-xs text-slate-500">No releases created yet.</p>
+                  <p className="text-xs text-zinc-500 py-4 text-center">No releases created yet.</p>
                 ) : (
                   releases.map((rel) => (
                     <div
                       key={rel.id}
-                      className="p-3.5 bg-[#141e36] border border-blue-900/30 rounded-2xl flex items-center justify-between gap-2"
+                      className="p-3 bg-zinc-950/80 border border-white/10 hover:border-white/20 rounded-2xl flex items-center justify-between gap-3 transition-colors"
                     >
-                      <div className="overflow-hidden">
-                        <p className="font-bold text-sm text-white truncate">{rel.title}</p>
-                        <p className="text-xs text-blue-300/70 truncate">
-                          {rel.artist} {rel.views_count ? `• 👁 ${rel.views_count}` : ''}
-                        </p>
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                          {rel.cover_url ? (
+                            <img
+                              src={rel.cover_url}
+                              alt={rel.title}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-xs text-zinc-500">♪</span>
+                          )}
+                        </div>
+                        <div className="overflow-hidden">
+                          <p className="font-semibold text-sm text-white truncate">{rel.title}</p>
+                          <p className="text-[11px] text-zinc-400 truncate">
+                            {rel.artist}
+                            {typeof rel.views_count === 'number' ? ` · ${rel.views_count} views` : ''}
+                          </p>
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           onClick={() => copyToClipboard(rel.slug, rel.id)}
-                          className="text-xs font-semibold px-2.5 py-1.5 bg-blue-950 hover:bg-blue-900 text-blue-300 rounded-lg border border-blue-800/50 transition-all cursor-pointer"
+                          className="text-[11px] font-semibold px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 rounded-lg border border-white/10 transition-all cursor-pointer"
                         >
-                          {copiedId === rel.id ? 'Copied!' : 'Copy'}
+                          {copiedId === rel.id ? 'Copied' : 'Copy'}
                         </button>
                         <a
                           href={`/${rel.slug}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs font-semibold px-2.5 py-1.5 bg-blue-600/30 text-blue-300 hover:bg-blue-600 hover:text-white rounded-lg border border-blue-500/40 transition-all"
+                          className="text-[11px] font-bold px-2.5 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all"
                         >
                           Open ↗
                         </a>
                         <button
                           onClick={() => handleDeleteRelease(rel.id)}
-                          className="text-xs text-slate-500 hover:text-rose-400 p-1.5 transition-all cursor-pointer"
+                          className="text-xs text-zinc-500 hover:text-red-400 p-1.5 transition-colors cursor-pointer"
                           title="Delete release"
                         >
                           ✕
@@ -545,18 +614,19 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="bg-[#0c1324] border border-blue-900/40 rounded-3xl p-6 shadow-xl">
+            {/* Fan Contacts */}
+            <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
               <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-white">Fan Contacts</h2>
-                  <span className="text-xs text-blue-300 bg-blue-950/80 px-2.5 py-1 rounded-lg border border-blue-800/50 font-mono">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="text-base font-bold text-white tracking-tight">Fan Contacts</h2>
+                  <span className="text-xs text-zinc-300 bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/10 font-mono">
                     {contacts.length}
                   </span>
                 </div>
                 {contacts.length > 0 && (
                   <button
                     onClick={exportContactsCSV}
-                    className="text-xs font-bold px-2.5 py-1 text-blue-400 hover:text-white bg-blue-950/60 hover:bg-blue-900/80 border border-blue-800/50 rounded-lg transition-all cursor-pointer"
+                    className="text-[11px] font-bold px-3 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all cursor-pointer"
                   >
                     Export .CSV
                   </button>
@@ -565,15 +635,17 @@ export default function AdminPage() {
 
               <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
                 {contacts.length === 0 ? (
-                  <p className="text-xs text-slate-500">No contacts collected yet.</p>
+                  <p className="text-xs text-zinc-500 py-4 text-center">No contacts collected yet.</p>
                 ) : (
                   contacts.map((c) => (
                     <div
                       key={c.id}
-                      className="p-2.5 bg-[#141e36]/60 border border-blue-950 rounded-xl flex justify-between items-center text-xs"
+                      className="p-2.5 px-3.5 bg-zinc-950/70 border border-white/[0.07] rounded-xl flex justify-between items-center text-xs"
                     >
-                      <span className="text-blue-200 font-mono">{c.email}</span>
-                      <span className="text-slate-500">{new Date(c.created_at).toLocaleDateString('en-US')}</span>
+                      <span className="text-zinc-200 font-mono truncate mr-2">{c.email}</span>
+                      <span className="text-zinc-500 text-[11px] shrink-0">
+                        {new Date(c.created_at).toLocaleDateString('en-US')}
+                      </span>
                     </div>
                   ))
                 )}
@@ -581,6 +653,12 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
+
+        {/* Footer */}
+        <footer className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
+          <span className="uppercase tracking-[0.18em] text-zinc-600">Dropper Studio</span>
+          <span>By: Andrew Jester from Pool Team</span>
+        </footer>
       </div>
     </main>
   );
