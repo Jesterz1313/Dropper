@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from './language-provider';
 
 export default function PrivacyBanner() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
@@ -24,23 +26,21 @@ export default function PrivacyBanner() {
     <>
       <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 bg-zinc-900/90 border border-white/15 backdrop-blur-xl p-4 rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.8)] transition-all">
         <div className="text-xs text-zinc-300 space-y-3">
-          <p className="leading-relaxed">
-            Мы собираем только необходимые данные (email, клики по соцсетям) для доступа к загрузкам и аналитики релизов.
-          </p>
+          <p className="leading-relaxed">{t('privacyText')}</p>
           <div className="flex items-center justify-between pt-0.5">
             <button
               type="button"
               onClick={() => setShowModal(true)}
               className="text-zinc-400 hover:text-white underline underline-offset-4 font-medium transition-colors cursor-pointer"
             >
-              Подробнее
+              {t('privacyMore')}
             </button>
             <button
               type="button"
               onClick={handleAccept}
               className="bg-white text-black hover:bg-zinc-200 active:scale-[0.98] font-bold px-4 py-1.5 rounded-xl transition-all cursor-pointer"
             >
-              Принять
+              {t('privacyAccept')}
             </button>
           </div>
         </div>
@@ -50,21 +50,21 @@ export default function PrivacyBanner() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div className="bg-zinc-900 border border-white/15 rounded-[28px] p-6 md:p-8 max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl text-zinc-200">
             <h2 className="text-lg font-bold text-white mb-4 tracking-tight">
-              Политика конфиденциальности
+              {t('privacyTitle')}
             </h2>
 
             <div className="space-y-3 text-xs leading-relaxed overflow-y-auto pr-2 text-zinc-400">
               <p>
-                <strong className="text-zinc-200">1. Сбор данных:</strong> Сервис Dropper собирает адреса электронной почты и данные о подтверждении подписок на социальные платформы (Spotify, SoundCloud, Instagram, Telegram) исключительно в целях предоставления доступа к файлам для скачивания.
+                <strong className="text-zinc-200">1. Data Collection:</strong> Dropper collects email addresses and social follow confirmations (Spotify, SoundCloud, Instagram, Telegram) solely to unlock downloadable audio files and provide release analytics.
               </p>
               <p>
-                <strong className="text-zinc-200">2. Использование:</strong> Полученные контактные данные могут использоваться создателями релизов для информирования о новых музыкальных треках и мероприятиях.
+                <strong className="text-zinc-200">2. Usage:</strong> Collected contacts may be used by release creators to notify fans about new music and events.
               </p>
               <p>
-                <strong className="text-zinc-200">3. Безопасность:</strong> Мы не передаем ваши данные третьим лицам и обеспечиваем их сохранность в зашифрованных базах данных.
+                <strong className="text-zinc-200">3. Security:</strong> We do not sell or share your personal data with third-party brokers.
               </p>
               <p>
-                <strong className="text-zinc-200">4. Ваши права:</strong> Вы можете запросить удаление своего адреса электронной почты из базы в любой момент, обратившись к администратору сервиса.
+                <strong className="text-zinc-200">4. Your Rights:</strong> You may request removal of your email address at any time via Dropper Support.
               </p>
             </div>
 
@@ -74,7 +74,7 @@ export default function PrivacyBanner() {
                 onClick={() => setShowModal(false)}
                 className="text-xs text-zinc-400 hover:text-white px-4 py-2 transition-colors cursor-pointer"
               >
-                Закрыть
+                {t('close')}
               </button>
               <button
                 type="button"
@@ -84,7 +84,7 @@ export default function PrivacyBanner() {
                 }}
                 className="text-xs bg-white text-black hover:bg-zinc-200 font-bold px-4 py-2 rounded-xl transition-all cursor-pointer"
               >
-                Принять и закрыть
+                {t('privacyAcceptClose')}
               </button>
             </div>
           </div>

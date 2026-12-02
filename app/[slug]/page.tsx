@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import DownloadGate from './download-gate';
+import { useLanguage } from '../../language-provider';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
 export default function ReleaseGatePage({ params }: PageProps) {
+  const { t } = useLanguage();
   const [slug, setSlug] = useState<string>('');
   const [release, setRelease] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +47,7 @@ export default function ReleaseGatePage({ params }: PageProps) {
   if (loading) {
     return (
       <main className="min-h-screen bg-[#09090b] flex items-center justify-center text-zinc-500 font-mono text-xs uppercase tracking-[0.2em]">
-        Loading release...
+        {t('loadingRelease')}
       </main>
     );
   }
@@ -53,7 +55,7 @@ export default function ReleaseGatePage({ params }: PageProps) {
   if (!release) {
     return (
       <main className="min-h-screen bg-[#09090b] flex items-center justify-center text-zinc-400 text-sm">
-        Release not found
+        {t('releaseNotFound')}
       </main>
     );
   }
@@ -66,7 +68,6 @@ export default function ReleaseGatePage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-[#09090b] text-white relative overflow-hidden flex flex-col lg:flex-row selection:bg-white selection:text-black">
-      {/* Общий размытый фон от обложки на весь экран */}
       {release.cover_url ? (
         <div
           className="fixed inset-0 bg-cover bg-center scale-125 blur-[95px] opacity-55 pointer-events-none"
@@ -77,9 +78,8 @@ export default function ReleaseGatePage({ params }: PageProps) {
       )}
       <div className="fixed inset-0 bg-black/45 pointer-events-none" />
 
-      {/* ЛЕВАЯ КОЛОНКА: Логотип и крупная обложка по центру */}
+      {/* ЛЕВАЯ КОЛОНКА */}
       <section className="relative z-10 w-full lg:w-[62%] min-h-[420px] lg:min-h-screen flex flex-col justify-between p-6 sm:p-10">
-        {/* Верхний левый логотип */}
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5 group">
             <span className="w-6 h-6 rounded-lg bg-white text-black flex items-center justify-center font-black text-xs shadow-md">
@@ -91,7 +91,6 @@ export default function ReleaseGatePage({ params }: PageProps) {
           </Link>
         </div>
 
-        {/* Обложка по центру */}
         <div className="my-8 lg:my-auto flex items-center justify-center">
           <div className="w-64 h-64 sm:w-80 sm:h-80 xl:w-[370px] xl:h-[370px] rounded-xl overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.75)] border border-white/15 bg-zinc-900/90 flex items-center justify-center">
             {release.cover_url ? (
@@ -106,14 +105,12 @@ export default function ReleaseGatePage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* Пустой блок для выравнивания центра на десктопе */}
         <div className="hidden lg:block h-6" />
       </section>
 
-      {/* ПРАВАЯ КОЛОНКА: Полупрозрачная панель как в Hypeddit */}
+      {/* ПРАВАЯ КОЛОНКА */}
       <section className="relative z-10 w-full lg:w-[38%] lg:min-h-screen bg-zinc-950/65 backdrop-blur-2xl border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between p-6 sm:p-10 lg:px-10 lg:py-12">
         <div className="w-full max-w-md mx-auto lg:mx-0 my-auto">
-          {/* Название трека и артист */}
           <div className="mb-6">
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug">
               {release.title}
@@ -123,7 +120,6 @@ export default function ReleaseGatePage({ params }: PageProps) {
             </p>
           </div>
 
-          {/* Если есть Download URL — показываем пошаговый Hypeddit Gate */}
           {release.download_url ? (
             <DownloadGate
               releaseId={release.id}
@@ -158,12 +154,11 @@ export default function ReleaseGatePage({ params }: PageProps) {
             />
           ) : null}
 
-          {/* Ссылки на стриминги (если указаны) */}
           {streamingLinks.length > 0 && (
-            <div className={release.download_url ? 'mt-5' : ''}>
+            <div className={release.download_url ? 'mt-6' : ''}>
               {release.download_url && (
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-2.5">
-                  Or Stream On
+                  {t('orStreamOn')}
                 </p>
               )}
               <div className="space-y-2">
@@ -177,7 +172,7 @@ export default function ReleaseGatePage({ params }: PageProps) {
                   >
                     <span className="text-xs font-semibold text-zinc-100">{item.name}</span>
                     <span className="px-3 py-1 rounded-lg bg-white text-black text-[11px] font-bold group-hover:bg-zinc-200 transition-colors">
-                      Play
+                      {t('play')}
                     </span>
                   </a>
                 ))}
@@ -186,7 +181,6 @@ export default function ReleaseGatePage({ params }: PageProps) {
           )}
         </div>
 
-        {/* Нижний футер правой панели */}
         <footer className="mt-10 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
           <span>Powered by Dropper</span>
           <span>By: Andrew Jester from Pool Team</span>

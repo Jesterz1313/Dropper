@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from './language-provider';
 
 const SUPPORT_TELEGRAM = 'Andrew_Jester';
 const SUPPORT_EMAIL = 'niknesvet@gmail.com';
 
 export default function SupportWidget() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [copiedField, setCopiedField] = useState<'tg' | 'email' | null>(null);
 
@@ -17,17 +19,15 @@ export default function SupportWidget() {
 
   return (
     <>
-      {/* Плавающая кнопка поддержки в нижнем левом углу */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
         className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/15 hover:border-white/30 backdrop-blur-xl text-xs font-semibold text-zinc-200 hover:text-white shadow-[0_8px_30px_rgba(0,0,0,0.75)] transition-all cursor-pointer active:scale-[0.98]"
       >
         <span className="w-2 h-2 rounded-full bg-white" />
-        <span>Support</span>
+        <span>{t('supportBtn')}</span>
       </button>
 
-      {/* Модальное окно с контактами */}
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
@@ -40,14 +40,12 @@ export default function SupportWidget() {
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                  Dropper Support
+                  {t('supportTag')}
                 </span>
                 <h2 className="text-xl font-bold text-white mt-1 tracking-tight">
-                  Need Help?
+                  {t('needHelp')}
                 </h2>
-                <p className="text-xs text-zinc-400 mt-1">
-                  Contact Andrew Jester directly for platform support, release issues, or account questions.
-                </p>
+                <p className="text-xs text-zinc-400 mt-1">{t('supportDesc')}</p>
               </div>
 
               <button
@@ -61,11 +59,10 @@ export default function SupportWidget() {
             </div>
 
             <div className="space-y-3">
-              {/* Telegram */}
               <div className="p-4 rounded-2xl bg-zinc-950/90 border border-white/10 flex items-center justify-between gap-3">
                 <div className="overflow-hidden">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                    Telegram (Fastest)
+                    {t('tgFastest')}
                   </p>
                   <p className="text-sm font-bold text-white mt-0.5 truncate">
                     @{SUPPORT_TELEGRAM}
@@ -78,7 +75,7 @@ export default function SupportWidget() {
                     onClick={() => handleCopy(`@${SUPPORT_TELEGRAM}`, 'tg')}
                     className="px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-zinc-200 transition-all cursor-pointer"
                   >
-                    {copiedField === 'tg' ? 'Copied' : 'Copy'}
+                    {copiedField === 'tg' ? t('copied') : t('copy')}
                   </button>
                   <a
                     href={`https://t.me/${SUPPORT_TELEGRAM}`}
@@ -86,16 +83,15 @@ export default function SupportWidget() {
                     rel="noreferrer"
                     className="px-3.5 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-bold transition-all"
                   >
-                    Message ↗
+                    {t('message')} ↗
                   </a>
                 </div>
               </div>
 
-              {/* Email */}
               <div className="p-4 rounded-2xl bg-zinc-950/90 border border-white/10 flex items-center justify-between gap-3">
                 <div className="overflow-hidden">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                    Direct Email
+                    {t('directEmail')}
                   </p>
                   <p className="text-sm font-mono font-semibold text-white mt-0.5 truncate">
                     {SUPPORT_EMAIL}
@@ -108,13 +104,13 @@ export default function SupportWidget() {
                     onClick={() => handleCopy(SUPPORT_EMAIL, 'email')}
                     className="px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-zinc-200 transition-all cursor-pointer"
                   >
-                    {copiedField === 'email' ? 'Copied' : 'Copy'}
+                    {copiedField === 'email' ? t('copied') : t('copy')}
                   </button>
                   <a
                     href={`mailto:${SUPPORT_EMAIL}?subject=Dropper%20Support`}
                     className="px-3.5 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-bold transition-all"
                   >
-                    Email ↗
+                    {t('emailAction')} ↗
                   </a>
                 </div>
               </div>
@@ -127,7 +123,7 @@ export default function SupportWidget() {
                 onClick={() => setIsOpen(false)}
                 className="text-zinc-300 hover:text-white font-semibold cursor-pointer"
               >
-                Close
+                {t('close')}
               </button>
             </div>
           </div>
