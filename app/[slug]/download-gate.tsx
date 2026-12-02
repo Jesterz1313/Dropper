@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
 interface SocialStep {
   id: string;
+  platform?: string;
   label: string;
   url: string;
-  icon?: string;
 }
 
 interface DownloadGateProps {
@@ -23,28 +24,40 @@ export default function DownloadGate({
   trackTitle,
   socialSteps = [],
 }: DownloadGateProps) {
-  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  // Индекс текущего шага:
+  // 0 .. socialSteps.length - 1 -> шаги подписок
+  // socialSteps.length -> ввод Email
+  // socialSteps.length + 1 -> финальный экран "THANK YOU FOR YOUR SUPPORT!"
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [completedSocialIds, setCompletedSocialIds] = useState<string[]>([]);
   const [email, setEmail] = useState('');
-  const [isUnlocked, setIsUnlocked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const totalSteps = socialSteps.length;
-  const isAllFollowed = completedSteps.length >= totalSteps;
-  const canUnlock = isAllFollowed && email.trim().length > 0;
-  const progressPercent =
-    totalSteps > 0 ? Math.min(100, Math.round((completedSteps.length / totalSteps) * 100)) : 100;
+  const emailStepIndex = socialSteps.length;
+  const finalStepIndex = socialSteps.length + 1;
+  const totalDots = socialSteps.length + 2; // все шаги + email + финал
 
-  const handleStepClick = (step: SocialStep) => {
+  const isSocialStep = currentStepIndex < emailStepIndex;
+  const isEmailStep = currentStepIndex === emailStepIndex;
+  const isFinalStep = currentStepIndex >= finalStepIndex;
+
+  const activeSocial = isSocialStep ? socialSteps[currentStepIndex] : null;
+
+  const handleSocialAction = (step: SocialStep) => {
     window.open(step.url, '_blank', 'noopener,noreferrer');
-    if (!completedSteps.includes(step.id)) {
-      setCompletedSteps((prev) => [...prev, step.id]);
+
+    if (!completedSocialIds.includes(step.id)) {
+      setCompletedSocialIds((prev) => [...prev, step.id]);
     }
+
+    // Плавно переходим к следующему этапу
+    setCurrentStepIndex((prev) => Math.min(finalStepIndex, prev + 1));
   };
 
-  const handleUnlockAndDownload = async (e: React.FormEvent) => {
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canUnlock) return;
+    if (!email.trim()) return;
 
     setLoading(true);
     setErrorMsg('');
@@ -61,8 +74,7 @@ export default function DownloadGate({
         console.error('Supabase contact insert error:', error);
       }
 
-      setIsUnlocked(true);
-      window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+      setCurrentStepIndex(finalStepIndex);
     } catch (err: any) {
       setErrorMsg(err.message || 'An unexpected error occurred.');
     } finally {
@@ -70,139 +82,136 @@ export default function DownloadGate({
     }
   };
 
+  const handleDownloadFile = () => {
+    window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+  };
+
   return (
-    <div className="w-full mt-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-left">
-      {/* Заголовок гейта */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/10 flex items-center justify-center text-white shrink-0">
-            {isUnlocked ? (
-              <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-              </svg>
-            ) : (
-              <svg className="w-4 h-4 text-zinc-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-            )}
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-white uppercase tracking-[0.14em]">
-              Free Download
-            </h3>
-            <p className="text-[11px] text-zinc-400 truncate max-w-[210px]">
-              {trackTitle}
-            </p>
-          </div>
+    <div className="w-full bg-[#111114] border border-white/10 rounded-xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.75)]">
+      {/* Точки этапов сверху (как в Hypeddit) */}
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-1.5">
+          {Array.from({ length: totalDots }).map((_, idx) => {
+            const isCompletedOrCurrent = idx <= currentStepIndex;
+            const canClickBack = idx < currentStepIndex && !isFinalStep;
+            return (
+              <button
+                key={idx}
+                type="button"
+                disabled={!canClickBack}
+                onClick={() => canClickBack && setCurrentStepIndex(idx)}
+                aria-label={`Step ${idx + 1}`}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  isCompletedOrCurrent ? 'bg-white' : 'bg-zinc-700'
+                } ${canClickBack ? 'cursor-pointer hover:scale-125' : 'cursor-default'}`}
+              />
+            );
+          })}
         </div>
 
-        {totalSteps > 0 && (
-          <span className="text-[11px] font-mono font-semibold text-zinc-400 bg-white/[0.05] px-2.5 py-1 rounded-lg border border-white/10">
-            {completedSteps.length}/{totalSteps}
-          </span>
-        )}
+        <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
+          {isFinalStep ? 'Unlocked' : `Step ${currentStepIndex + 1} of ${totalDots - 1}`}
+        </span>
       </div>
 
-      {/* Прогресс-бар */}
-      {totalSteps > 0 && (
-        <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-5">
-          <div
-            className="h-full bg-white transition-all duration-300 ease-out rounded-full"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      )}
-
       {errorMsg && (
-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300 text-xs">
+        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-xs">
           {errorMsg}
         </div>
       )}
 
-      {/* Шаг 1: Подписки */}
-      {totalSteps > 0 && (
-        <div className="mb-5">
-          <div className="text-[10px] font-semibold tracking-[0.16em] text-zinc-500 uppercase mb-2.5">
-            Step 1 — Support Artist
+      {/* ЭТАП 1..N: Пошаговая подписка на соцсети */}
+      {isSocialStep && activeSocial && (
+        <div className="space-y-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+              {activeSocial.platform || 'Support Artist'}
+            </p>
+            <h2 className="text-base font-bold text-white uppercase tracking-wide mt-1">
+              {activeSocial.label}
+            </h2>
+            <p className="text-xs text-zinc-400 mt-1">
+              Complete this step to unlock <span className="text-zinc-200">{trackTitle}</span>
+            </p>
           </div>
 
-          <div className="space-y-2">
-            {socialSteps.map((step) => {
-              const done = completedSteps.includes(step.id);
-              return (
-                <div
-                  key={step.id}
-                  className={`flex items-center justify-between p-2.5 pl-3.5 rounded-xl border transition-all gap-2 ${
-                    done
-                      ? 'bg-white/[0.02] border-white/10'
-                      : 'bg-zinc-900/90 border-white/10 hover:border-white/20'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 overflow-hidden">
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 transition-colors ${
-                        done ? 'bg-emerald-400' : 'bg-zinc-600'
-                      }`}
-                    />
-                    <span
-                      className={`text-xs font-medium truncate transition-colors ${
-                        done ? 'text-zinc-400 line-through' : 'text-zinc-100'
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
+          <button
+            type="button"
+            onClick={() => handleSocialAction(activeSocial)}
+            className="w-full py-3.5 px-4 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] font-bold text-xs uppercase tracking-[0.14em] rounded-lg transition-all cursor-pointer shadow-[0_6px_20px_rgba(255,255,255,0.12)]"
+          >
+            {activeSocial.label} ↗
+          </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleStepClick(step)}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all shrink-0 cursor-pointer active:scale-[0.97] ${
-                      done
-                        ? 'bg-white/[0.06] text-zinc-300 border border-white/10 hover:bg-white/10'
-                        : 'bg-white text-black hover:bg-zinc-200 shadow-sm'
-                    }`}
-                  >
-                    {done ? 'Done ✓' : 'Follow ↗'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+          <p className="text-[11px] text-zinc-500 leading-relaxed pt-1">
+            By accessing or downloading this content, you agree to support the artist.
+          </p>
         </div>
       )}
 
-      {/* Шаг 2: Email и скачивание */}
-      <form onSubmit={handleUnlockAndDownload} className="space-y-3">
-        <div>
-          <label className="block text-[10px] font-semibold tracking-[0.16em] text-zinc-500 uppercase mb-2">
-            {totalSteps > 0 ? 'Step 2 — Enter Email' : 'Enter Email to Download'}
-          </label>
+      {/* ЭТАП EMAIL: Ввод почты перед скачиванием */}
+      {isEmailStep && (
+        <form onSubmit={handleEmailSubmit} className="space-y-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+              Almost Done
+            </p>
+            <h2 className="text-base font-bold text-white uppercase tracking-wide mt-1">
+              Enter Your Email
+            </h2>
+            <p className="text-xs text-zinc-400 mt-1">
+              Enter your email address to unlock the direct download button.
+            </p>
+          </div>
+
           <input
             type="email"
             required
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-zinc-950/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
+            className="w-full bg-zinc-950 border border-white/15 rounded-lg px-3.5 py-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/50 transition-colors"
           />
-        </div>
 
-        <button
-          type="submit"
-          disabled={!canUnlock || loading}
-          className="w-full py-3.5 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 disabled:hover:bg-white/10 font-bold text-xs uppercase tracking-[0.14em] rounded-xl transition-all cursor-pointer disabled:cursor-not-allowed shadow-[0_8px_24px_rgba(255,255,255,0.12)] disabled:shadow-none"
-        >
-          {loading
-            ? 'Unlocking...'
-            : isUnlocked
-            ? 'Download Again ↗'
-            : isAllFollowed
-            ? 'Download Track'
-            : `Complete ${totalSteps - completedSteps.length} More ${
-                totalSteps - completedSteps.length === 1 ? 'Step' : 'Steps'
-              }`}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={!email.trim() || loading}
+            className="w-full py-3.5 px-4 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.14em] rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
+          >
+            {loading ? 'Unlocking...' : 'Continue'}
+          </button>
+        </form>
+      )}
+
+      {/* ФИНАЛЬНЫЙ ЭКРАН: Точно как на скриншоте Hypeddit */}
+      {isFinalStep && (
+        <div className="space-y-4">
+          <h2 className="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">
+            THANK YOU FOR YOUR SUPPORT!
+          </h2>
+
+          <div className="space-y-2.5 pt-1">
+            <button
+              type="button"
+              onClick={handleDownloadFile}
+              className="w-full py-3.5 px-4 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] font-bold text-sm rounded-lg transition-all cursor-pointer shadow-[0_8px_24px_rgba(255,255,255,0.14)]"
+            >
+              Download
+            </button>
+
+            <Link
+              href="/"
+              className="w-full py-3 px-4 bg-zinc-700/80 hover:bg-zinc-700 text-zinc-100 font-semibold text-xs rounded-lg transition-colors flex items-center justify-center"
+            >
+              Explore More on Dropper
+            </Link>
+          </div>
+
+          <p className="text-[11px] text-zinc-400 leading-relaxed pt-1">
+            By accessing or downloading this content, you agree to be bound by our Terms and Conditions of Use.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

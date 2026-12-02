@@ -13,12 +13,6 @@ export default function HomePage() {
 
       {/* Основной контент */}
       <div className="max-w-2xl w-full text-center relative z-10 flex flex-col items-center">
-        {/* Верхний бейдж */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-6">
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-          Smart Links & Download Gates
-        </div>
-
         {/* Логотип-заголовок */}
         <h1 className="text-6xl sm:text-8xl md:text-9xl font-black tracking-tighter uppercase leading-none bg-gradient-to-b from-white via-zinc-200 to-zinc-600 bg-clip-text text-transparent">
           DROPPER

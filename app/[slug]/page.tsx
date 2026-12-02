@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import DownloadGate from './download-gate';
 
@@ -57,111 +58,73 @@ export default function ReleaseGatePage({ params }: PageProps) {
     );
   }
 
+  const streamingLinks = [
+    release.spotify_url && { name: 'Spotify', url: release.spotify_url },
+    release.apple_music_url && { name: 'Apple Music', url: release.apple_music_url },
+    release.soundcloud_url && { name: 'SoundCloud', url: release.soundcloud_url },
+  ].filter(Boolean) as { name: string; url: string }[];
+
   return (
-    <main className="min-h-screen bg-[#09090b] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-white selection:text-black">
-      {/* Динамическое размытое свечение от обложки на фоне */}
+    <main className="min-h-screen bg-[#09090b] text-white relative overflow-hidden flex flex-col lg:flex-row selection:bg-white selection:text-black">
+      {/* Общий размытый фон от обложки на весь экран */}
       {release.cover_url ? (
         <div
-          className="fixed inset-0 bg-cover bg-center opacity-25 blur-[110px] scale-125 pointer-events-none transition-opacity duration-700"
+          className="fixed inset-0 bg-cover bg-center scale-125 blur-[95px] opacity-55 pointer-events-none"
           style={{ backgroundImage: `url(${release.cover_url})` }}
         />
       ) : (
-        <div className="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/[0.03] rounded-full blur-[120px] pointer-events-none" />
+        <div className="fixed inset-0 bg-gradient-to-br from-zinc-900 via-[#09090b] to-black pointer-events-none" />
       )}
+      <div className="fixed inset-0 bg-black/45 pointer-events-none" />
 
-      {/* Затемняющая виньетка */}
-      <div className="fixed inset-0 bg-gradient-to-b from-black/40 via-[#09090b]/70 to-[#09090b] pointer-events-none" />
-
-      {/* Главная карточка релиза */}
-      <div className="w-full max-w-[420px] bg-zinc-900/75 backdrop-blur-2xl border border-white/10 p-6 sm:p-8 rounded-[32px] shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative z-10 flex flex-col items-center text-center">
-        {/* Обложка */}
-        <div className="w-52 h-52 sm:w-56 sm:h-56 rounded-2xl overflow-hidden mb-6 shadow-[0_16px_40px_rgba(0,0,0,0.7)] bg-zinc-800/80 border border-white/10 flex items-center justify-center group">
-          {release.cover_url ? (
-            <img
-              src={release.cover_url}
-              alt={release.title}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-zinc-950 flex items-center justify-center">
-              <span className="text-3xl opacity-50">🎵</span>
-            </div>
-          )}
+      {/* ЛЕВАЯ КОЛОНКА: Логотип и крупная обложка по центру */}
+      <section className="relative z-10 w-full lg:w-[62%] min-h-[420px] lg:min-h-screen flex flex-col justify-between p-6 sm:p-10">
+        {/* Верхний левый логотип */}
+        <div>
+          <Link href="/" className="inline-flex items-center gap-2.5 group">
+            <span className="w-6 h-6 rounded-lg bg-white text-black flex items-center justify-center font-black text-xs shadow-md">
+              D
+            </span>
+            <span className="text-sm font-black tracking-[0.18em] text-white uppercase drop-shadow">
+              DROPPER
+            </span>
+          </Link>
         </div>
 
-        {/* Бейдж, название и артист */}
-        <span className="inline-block px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[10px] uppercase tracking-[0.2em] text-zinc-300 font-semibold mb-3">
-          Official Release
-        </span>
-        <h1 className="text-2xl sm:text-[26px] font-bold text-white mb-1 tracking-tight leading-snug">
-          {release.title}
-        </h1>
-        <p className="text-zinc-400 text-sm font-medium mb-7">
-          {release.artist}
-        </p>
-
-        {/* Ссылки на стриминги */}
-        <div className="w-full space-y-2.5 mb-6">
-          {release.spotify_url && (
-            <a
-              href={release.spotify_url}
-              target="_blank"
-              rel="noreferrer"
-              className="group w-full py-3 pl-4 pr-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/25 flex items-center justify-between transition-all"
-            >
-              <span className="text-sm font-semibold text-zinc-100">Spotify</span>
-              <span className="px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold group-hover:bg-zinc-200 transition-colors">
-                Play
-              </span>
-            </a>
-          )}
-
-          {release.apple_music_url && (
-            <a
-              href={release.apple_music_url}
-              target="_blank"
-              rel="noreferrer"
-              className="group w-full py-3 pl-4 pr-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/25 flex items-center justify-between transition-all"
-            >
-              <span className="text-sm font-semibold text-zinc-100">Apple Music</span>
-              <span className="px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold group-hover:bg-zinc-200 transition-colors">
-                Play
-              </span>
-            </a>
-          )}
-
-          {release.soundcloud_url && (
-            <a
-              href={release.soundcloud_url}
-              target="_blank"
-              rel="noreferrer"
-              className="group w-full py-3 pl-4 pr-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/25 flex items-center justify-between transition-all"
-            >
-              <span className="text-sm font-semibold text-zinc-100">SoundCloud</span>
-              <span className="px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold group-hover:bg-zinc-200 transition-colors">
-                Play
-              </span>
-            </a>
-          )}
-
-          {release.telegram_url && (
-            <a
-              href={release.telegram_url}
-              target="_blank"
-              rel="noreferrer"
-              className="group w-full py-3 pl-4 pr-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/25 flex items-center justify-between transition-all"
-            >
-              <span className="text-sm font-semibold text-zinc-100">Telegram</span>
-              <span className="px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold group-hover:bg-zinc-200 transition-colors">
-                Join
-              </span>
-            </a>
-          )}
+        {/* Обложка по центру */}
+        <div className="my-8 lg:my-auto flex items-center justify-center">
+          <div className="w-64 h-64 sm:w-80 sm:h-80 xl:w-[370px] xl:h-[370px] rounded-xl overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.75)] border border-white/15 bg-zinc-900/90 flex items-center justify-center">
+            {release.cover_url ? (
+              <img
+                src={release.cover_url}
+                alt={release.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-5xl text-zinc-600">♪</span>
+            )}
+          </div>
         </div>
 
-        {/* Разделитель, если есть и стриминги, и Download Gate */}
-        {release.download_url && (
-          <div className="w-full pt-2 border-t border-white/10">
+        {/* Пустой блок для выравнивания центра на десктопе */}
+        <div className="hidden lg:block h-6" />
+      </section>
+
+      {/* ПРАВАЯ КОЛОНКА: Полупрозрачная панель как в Hypeddit */}
+      <section className="relative z-10 w-full lg:w-[38%] lg:min-h-screen bg-zinc-950/65 backdrop-blur-2xl border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between p-6 sm:p-10 lg:px-10 lg:py-12">
+        <div className="w-full max-w-md mx-auto lg:mx-0 my-auto">
+          {/* Название трека и артист */}
+          <div className="mb-6">
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug">
+              {release.title}
+            </h1>
+            <p className="text-sm sm:text-base text-zinc-300 font-medium mt-0.5">
+              {release.artist}
+            </p>
+          </div>
+
+          {/* Если есть Download URL — показываем пошаговый Hypeddit Gate */}
+          {release.download_url ? (
             <DownloadGate
               releaseId={release.id}
               downloadUrl={release.download_url}
@@ -169,40 +132,66 @@ export default function ReleaseGatePage({ params }: PageProps) {
               socialSteps={[
                 release.spotify_url && {
                   id: 'spotify',
+                  platform: 'Spotify',
                   label: 'Follow on Spotify',
                   url: release.spotify_url,
-                  icon: '🟢',
                 },
                 release.soundcloud_url && {
                   id: 'soundcloud',
+                  platform: 'SoundCloud',
                   label: 'Follow on SoundCloud',
                   url: release.soundcloud_url,
-                  icon: '🟠',
                 },
                 release.instagram_url && {
                   id: 'instagram',
+                  platform: 'Instagram',
                   label: 'Follow on Instagram',
                   url: release.instagram_url,
-                  icon: '📸',
                 },
                 release.telegram_url && {
                   id: 'telegram',
-                  label: 'Join Telegram',
+                  platform: 'Telegram',
+                  label: 'Join Telegram Channel',
                   url: release.telegram_url,
-                  icon: '✈️',
                 },
               ].filter(Boolean) as any}
             />
-          </div>
-        )}
-      </div>
+          ) : null}
 
-      {/* Футер */}
-      <footer className="mt-8 relative z-10 text-center">
-        <p className="text-[11px] font-medium tracking-wider text-zinc-500">
-          Powered by <span className="text-zinc-300 font-semibold">Dropper</span> • By: Andrew Jester from Pool Team
-        </p>
-      </footer>
+          {/* Ссылки на стриминги (если указаны) */}
+          {streamingLinks.length > 0 && (
+            <div className={release.download_url ? 'mt-5' : ''}>
+              {release.download_url && (
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-2.5">
+                  Or Stream On
+                </p>
+              )}
+              <div className="space-y-2">
+                {streamingLinks.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group w-full py-2.5 pl-4 pr-2.5 rounded-xl bg-black/50 hover:bg-black/75 border border-white/10 hover:border-white/25 flex items-center justify-between transition-all"
+                  >
+                    <span className="text-xs font-semibold text-zinc-100">{item.name}</span>
+                    <span className="px-3 py-1 rounded-lg bg-white text-black text-[11px] font-bold group-hover:bg-zinc-200 transition-colors">
+                      Play
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Нижний футер правой панели */}
+        <footer className="mt-10 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+          <span>Powered by Dropper</span>
+          <span>By: Andrew Jester from Pool Team</span>
+        </footer>
+      </section>
     </main>
   );
 }
