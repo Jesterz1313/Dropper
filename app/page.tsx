@@ -23,7 +23,7 @@ export default function HomePage() {
         </p>
 
         <Link
-          href="/admin"
+          href="/studio-8f4k9x"
           className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-white text-black hover:bg-zinc-200 active:scale-[0.98] font-bold text-sm sm:text-base shadow-[0_12px_40px_rgba(255,255,255,0.14)] transition-all cursor-pointer"
         >
           <span>{t('artistPortal')}</span>

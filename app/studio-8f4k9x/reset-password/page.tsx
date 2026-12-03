@@ -62,7 +62,7 @@ export default function ResetPasswordPage() {
     } else {
       setSuccessMsg(t('passwordUpdatedSuccess'));
       setTimeout(() => {
-        router.push('/admin');
+        router.push('/studio-8f4k9x');
       }, 1500);
     }
   };
@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
               {t('verifyingResetLink')}
             </p>
             <Link
-              href="/admin"
+              href="/studio-8f4k9x"
               className="block text-center text-xs text-zinc-400 hover:text-white transition-colors pt-2"
             >
               {t('backToSignIn')}

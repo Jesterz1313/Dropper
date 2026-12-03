@@ -32,7 +32,7 @@ export default function MasterDashboardPage() {
       data: { session },
     } = await supabase.auth.getSession();
     if (!session || session.user.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()) {
-      router.push('/admin');
+      router.push('/studio-8f4k9x');
       return;
     }
 
@@ -153,7 +153,7 @@ export default function MasterDashboardPage() {
 
           <div className="flex items-center gap-2.5">
             <Link
-              href="/admin"
+              href="/studio-8f4k9x"
               className="px-4 py-2.5 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 rounded-xl transition-all text-zinc-200"
             >
               {t('backToPortal')}

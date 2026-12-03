@@ -16,6 +16,11 @@ interface Release {
   slug: string;
   cover_url?: string;
   download_url?: string;
+  spotify_url?: string;
+  apple_music_url?: string;
+  soundcloud_url?: string;
+  instagram_url?: string;
+  telegram_url?: string;
   created_at: string;
   user_id?: string;
   views_count?: number;
@@ -46,6 +51,61 @@ function DropperBrandLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   );
 }
 
+async function compressCoverImage(file: File): Promise<File> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1000;
+      let { width, height } = img;
+
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const compressed = new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), {
+            type: 'image/webp',
+          });
+          resolve(compressed);
+        },
+        'image/webp',
+        0.85
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 export default function AdminPage() {
   const { t } = useLanguage();
   const [session, setSession] = useState<any>(null);
@@ -58,6 +118,8 @@ export default function AdminPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const [editingRelease, setEditingRelease] = useState<Release | null>(null);
 
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
@@ -103,6 +165,35 @@ export default function AdminPage() {
     setReleases(rels || []);
   };
 
+  const resetForm = () => {
+    setEditingRelease(null);
+    setTitle('');
+    setArtist('');
+    setDownloadUrl('');
+    setSpotifyUrl('');
+    setAppleMusicUrl('');
+    setTelegramUrl('');
+    setSoundcloudUrl('');
+    setInstagramUrl('');
+    setCoverFile(null);
+    setErrorMsg('');
+  };
+
+  const startEditingRelease = (rel: Release) => {
+    setEditingRelease(rel);
+    setTitle(rel.title || '');
+    setArtist(rel.artist || '');
+    setDownloadUrl(rel.download_url || '');
+    setSpotifyUrl(rel.spotify_url || '');
+    setAppleMusicUrl(rel.apple_music_url || '');
+    setSoundcloudUrl(rel.soundcloud_url || '');
+    setInstagramUrl(rel.instagram_url || '');
+    setTelegramUrl(rel.telegram_url || '');
+    setCoverFile(null);
+    setErrorMsg('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -111,7 +202,7 @@ export default function AdminPage() {
 
     try {
       if (authMode === 'forgot') {
-        const redirectTo = `${window.location.origin}/admin/reset-password`;
+        const redirectTo = `${window.location.origin}/studio-8f4k9x/reset-password`;
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo,
         });
@@ -163,9 +254,10 @@ export default function AdminPage() {
   };
 
   const uploadFile = async (file: File, folder: string) => {
-    const fileExt = file.name.split('.').pop();
+    const optimizedFile = await compressCoverImage(file);
+    const fileExt = optimizedFile.name.split('.').pop();
     const fileName = `${folder}/${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-    const { error } = await supabase.storage.from('tracks').upload(fileName, file);
+    const { error } = await supabase.storage.from('tracks').upload(fileName, optimizedFile);
     if (error) throw error;
     const { data } = supabase.storage.from('tracks').getPublicUrl(fileName);
     return data.publicUrl;
@@ -182,7 +274,7 @@ export default function AdminPage() {
     return baseSlug || `track-${Math.random().toString(36).substring(2, 7)}`;
   };
 
-  const handleCreateRelease = async (e: React.FormEvent) => {
+  const handleSubmitRelease = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session?.user?.id) return;
 
@@ -195,41 +287,53 @@ export default function AdminPage() {
     setErrorMsg('');
 
     try {
-      let finalCoverUrl = '';
+      let finalCoverUrl = editingRelease?.cover_url || '';
 
       if (coverFile) {
         finalCoverUrl = await uploadFile(coverFile, 'covers');
       }
 
-      const autoSlug = `${generateSlug(title)}-${Math.random().toString(36).substring(2, 6)}`;
+      if (editingRelease) {
+        const { error } = await supabase
+          .from('releases')
+          .update({
+            title,
+            artist,
+            cover_url: finalCoverUrl || null,
+            download_url: downloadUrl || null,
+            spotify_url: spotifyUrl || null,
+            apple_music_url: appleMusicUrl || null,
+            telegram_url: telegramUrl || null,
+            soundcloud_url: soundcloudUrl || null,
+            instagram_url: instagramUrl || null,
+          })
+          .eq('id', editingRelease.id)
+          .eq('user_id', session.user.id);
 
-      const { error } = await supabase.from('releases').insert([
-        {
-          user_id: session.user.id,
-          title,
-          artist,
-          slug: autoSlug,
-          cover_url: finalCoverUrl || null,
-          download_url: downloadUrl || null,
-          spotify_url: spotifyUrl || null,
-          apple_music_url: appleMusicUrl || null,
-          telegram_url: telegramUrl || null,
-          soundcloud_url: soundcloudUrl || null,
-          instagram_url: instagramUrl || null,
-        },
-      ]);
+        if (error) throw error;
+      } else {
+        const autoSlug = `${generateSlug(title)}-${Math.random().toString(36).substring(2, 6)}`;
 
-      if (error) throw error;
+        const { error } = await supabase.from('releases').insert([
+          {
+            user_id: session.user.id,
+            title,
+            artist,
+            slug: autoSlug,
+            cover_url: finalCoverUrl || null,
+            download_url: downloadUrl || null,
+            spotify_url: spotifyUrl || null,
+            apple_music_url: appleMusicUrl || null,
+            telegram_url: telegramUrl || null,
+            soundcloud_url: soundcloudUrl || null,
+            instagram_url: instagramUrl || null,
+          },
+        ]);
 
-      setTitle('');
-      setArtist('');
-      setDownloadUrl('');
-      setSpotifyUrl('');
-      setAppleMusicUrl('');
-      setTelegramUrl('');
-      setSoundcloudUrl('');
-      setInstagramUrl('');
-      setCoverFile(null);
+        if (error) throw error;
+      }
+
+      resetForm();
       loadUserData(session.user.id);
     } catch (err: any) {
       setErrorMsg(err.message || t('errCreatingRelease'));
@@ -242,6 +346,9 @@ export default function AdminPage() {
     if (!confirm(t('confirmDeleteRelease'))) return;
     const { error } = await supabase.from('releases').delete().eq('id', id);
     if (!error && session?.user?.id) {
+      if (editingRelease?.id === id) {
+        resetForm();
+      }
       loadUserData(session.user.id);
     }
   };
@@ -420,7 +527,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-2.5">
             {isOwner && (
               <Link
-                href="/admin/master"
+                href="/studio-8f4k9x/vault-3m7p2q"
                 className="px-4 py-2.5 text-xs font-bold bg-white text-black hover:bg-zinc-200 active:scale-[0.98] rounded-xl shadow-[0_4px_20px_rgba(255,255,255,0.12)] transition-all cursor-pointer"
               >
                 ★ {t('masterDashboard')}
@@ -443,18 +550,28 @@ export default function AdminPage() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Create Release Form */}
           <div className="lg:col-span-7 bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 md:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between gap-3 mb-6">
               <h2 className="text-base font-bold text-white tracking-tight">
-                {t('createSmartLink')}
+                {editingRelease ? t('editReleaseTitle') : t('createSmartLink')}
               </h2>
-              <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/10">
-                {t('newReleaseBadge')}
-              </span>
+
+              {editingRelease ? (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-[11px] font-semibold text-zinc-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] px-3 py-1 rounded-lg border border-white/10 transition-colors cursor-pointer"
+                >
+                  ✕ {t('cancelEditBtn')}
+                </button>
+              ) : (
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500 bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/10">
+                  {t('newReleaseBadge')}
+                </span>
+              )}
             </div>
 
-            <form onSubmit={handleCreateRelease} className="space-y-5">
+            <form onSubmit={handleSubmitRelease} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
@@ -487,7 +604,7 @@ export default function AdminPage() {
               <div className="p-4 bg-zinc-950/70 rounded-2xl border border-white/10 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
-                    {t('coverArtworkLabel')}
+                    {editingRelease ? t('replaceCoverLabel') : t('coverArtworkLabel')}
                   </label>
                   <span className="text-[10px] font-mono text-zinc-400 bg-white/[0.05] px-2 py-0.5 rounded border border-white/10">
                     {t('maxSizeBadge')}
@@ -499,6 +616,9 @@ export default function AdminPage() {
                   onChange={handleCoverChange}
                   className="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-white file:text-black file:text-xs file:font-bold hover:file:bg-zinc-200 file:transition-colors file:cursor-pointer"
                 />
+                {editingRelease?.cover_url && !coverFile && (
+                  <p className="text-[11px] text-zinc-500">{t('keepCurrentCoverHint')}</p>
+                )}
               </div>
 
               <div>
@@ -581,17 +701,31 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={uploading}
-                className="w-full py-4 mt-2 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.16em] rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.12)] transition-all cursor-pointer disabled:cursor-not-allowed"
-              >
-                {uploading ? t('uploadingArtwork') : t('createSmartLinkBtn')}
-              </button>
+              <div className="flex gap-3 pt-2">
+                {editingRelease && (
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="w-1/3 py-4 bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 font-bold text-xs uppercase tracking-[0.14em] rounded-2xl transition-all cursor-pointer"
+                  >
+                    {t('cancelEditBtn')}
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={uploading}
+                  className="w-full py-4 bg-white text-black hover:bg-zinc-200 active:scale-[0.99] disabled:bg-white/10 disabled:text-zinc-500 font-bold text-xs uppercase tracking-[0.16em] rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.12)] transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {uploading
+                    ? t('uploadingArtwork')
+                    : editingRelease
+                      ? t('saveChangesBtn')
+                      : t('createSmartLinkBtn')}
+                </button>
+              </div>
             </form>
           </div>
 
-          {/* My Releases */}
           <div className="lg:col-span-5">
             <div className="bg-zinc-900/70 backdrop-blur-2xl border border-white/10 rounded-[28px] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
               <div className="flex justify-between items-center mb-4">
@@ -601,63 +735,80 @@ export default function AdminPage() {
                 </span>
               </div>
 
-              <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
                 {releases.length === 0 ? (
                   <p className="text-xs text-zinc-500 py-4 text-center">{t('noReleasesYet')}</p>
                 ) : (
-                  releases.map((rel) => (
-                    <div
-                      key={rel.id}
-                      className="p-3 bg-zinc-950/80 border border-white/10 hover:border-white/20 rounded-2xl flex items-center justify-between gap-3 transition-colors"
-                    >
-                      <div className="flex items-center gap-3 overflow-hidden">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
-                          {rel.cover_url ? (
-                            <img
-                              src={rel.cover_url}
-                              alt={rel.title}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-xs text-zinc-500">♪</span>
-                          )}
+                  releases.map((rel) => {
+                    const isBeingEdited = editingRelease?.id === rel.id;
+                    return (
+                      <div
+                        key={rel.id}
+                        className={`p-3 bg-zinc-950/80 border rounded-2xl flex items-center justify-between gap-2.5 transition-colors ${
+                          isBeingEdited
+                            ? 'border-white/50 bg-white/[0.04]'
+                            : 'border-white/10 hover:border-white/20'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 overflow-hidden">
+                          <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+                            {rel.cover_url ? (
+                              <img
+                                src={rel.cover_url}
+                                alt={rel.title}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-xs text-zinc-500">♪</span>
+                            )}
+                          </div>
+                          <div className="overflow-hidden">
+                            <p className="font-semibold text-sm text-white truncate">{rel.title}</p>
+                            <p className="text-[11px] text-zinc-400 truncate">
+                              {rel.artist}
+                              {typeof rel.views_count === 'number'
+                                ? ` · ${rel.views_count} ${t('viewsText')}`
+                                : ''}
+                            </p>
+                          </div>
                         </div>
-                        <div className="overflow-hidden">
-                          <p className="font-semibold text-sm text-white truncate">{rel.title}</p>
-                          <p className="text-[11px] text-zinc-400 truncate">
-                            {rel.artist}
-                            {typeof rel.views_count === 'number'
-                              ? ` · ${rel.views_count} ${t('viewsText')}`
-                              : ''}
-                          </p>
-                        </div>
-                      </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          onClick={() => copyToClipboard(rel.slug, rel.id)}
-                          className="text-[11px] font-semibold px-2.5 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 rounded-lg border border-white/10 transition-all cursor-pointer"
-                        >
-                          {copiedId === rel.id ? t('copied') : t('copy')}
-                        </button>
-                        <a
-                          href={`/${rel.slug}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[11px] font-bold px-2.5 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all"
-                        >
-                          {t('openBtn')} ↗
-                        </a>
-                        <button
-                          onClick={() => handleDeleteRelease(rel.id)}
-                          className="text-xs text-zinc-500 hover:text-red-400 p-1.5 transition-colors cursor-pointer"
-                          title={t('deleteReleaseTitle')}
-                        >
-                          ✕
-                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => startEditingRelease(rel)}
+                            className="text-[11px] font-semibold px-2 py-1.5 bg-white/[0.06] hover:bg-white/[0.14] text-zinc-200 rounded-lg border border-white/10 transition-all cursor-pointer"
+                            title={t('editBtn')}
+                          >
+                            {t('editBtn')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(rel.slug, rel.id)}
+                            className="text-[11px] font-semibold px-2 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 rounded-lg border border-white/10 transition-all cursor-pointer"
+                          >
+                            {copiedId === rel.id ? t('copied') : t('copy')}
+                          </button>
+                          <a
+                            href={`/${rel.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[11px] font-bold px-2.5 py-1.5 bg-white text-black hover:bg-zinc-200 rounded-lg transition-all"
+                          >
+                            {t('openBtn')} ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRelease(rel.id)}
+                            className="text-xs text-zinc-500 hover:text-red-400 p-1.5 transition-colors cursor-pointer"
+                            title={t('deleteReleaseTitle')}
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>
